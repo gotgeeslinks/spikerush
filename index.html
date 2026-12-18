@@ -564,7 +564,7 @@ function showSettings(back){
  <div class="card"><h3>Match Length (rallies you play per set)</h3><div class="opts">${opt('rallies',5,'Quick · 5')}${opt('rallies',8,'Normal · 8')}${opt('rallies',12,'Long · 12')}</div><div class="mt" style="margin-top:6px">Matches are best of 3 sets. The other points are simulated.</div></div>
  <div class="card"><h3>Camera</h3><div class="opts">${opt('cam','close','Close')}${opt('cam','far','Far')}</div></div>
  <div class="card"><h3>Sound</h3><div class="opts">${opt('sound',true,'On')}${opt('sound',false,'Off')}</div></div>
- <div class="card"><h3>Controls</h3><div class="mt" style="line-height:1.6">⌨️ WASD move · Shift sprint · Space or left click = bump, dig, jump to spike, block, serve (time it with the white ring!) · A / D while in the air aims your spike · Hold Shift when you hit to tip · 1 2 3 set left / middle / right · E call for the set<br>📱 Left side: drag to move · Right side: the big button does the action, plus Sprint, Call and Set buttons<br>A panel in the corner always shows what to do.</div></div>
+ <div class="card"><h3>Controls</h3><div class="mt" style="line-height:1.6">⌨️ WASD move · Shift sprint · Left click = the simple touch: bump on the 1st hit, set on the 2nd, safe bump over on the 3rd · Space = jump to spike or block, and serve (time it with the white ring!) · A / D while in the air aims your spike · Hold Shift when you hit to tip · 1 2 3 set left / middle / right · E call for the set<br>📱 Left side: drag to move · Right side: the big button does the action, plus Sprint, Call and Set buttons<br>A panel in the corner always shows what to do.</div></div>
  ${settingsBack==='hub'?`<button class="btn red small" onclick="askConfirm('Delete this career forever?','Delete',()=>{const k=career.pos;career=null;activePos=null;slots[k]=null;if(user){lsSet(userKey(),{career:{v:2,slots},settings});clearTimeout(pushT);pushT=setTimeout(pushNow,300);}showTitle();})">Delete Career</button>`:''}
  <button class="btn" onclick="${settingsBack==='hub'?'showHub()':'showTitle()'}">Back</button>`;
  showScreen('settingsS');
@@ -1426,7 +1426,7 @@ function doSet(side,setter,role,sq){
  const off=(1-sq)*1.2;const tx=clamp(hp[0]+rand(-off,off),-4.3,4.3),ty=hp[1]+(side?1:-1)*rand(0,off*0.7);
  const T=quick?0.62:1.08;
  launch({sx:B.tx,sy:B.ty,sh:2.5,tx,ty,th:3.0,T,apex:quick?0.35:1.35,kind:'set',side,meta:{sq,hitter:H,setter}});
- R.lastSet={setter};R.touch={side,n:2};R.userJump=null;R.userBlock=null;
+ R.lastSet={setter};R.touch={side,n:2};R.userJump=null;R.userBump=null;R.userBlock=null;
  if(!H.isUser){H.tx=tx;H.ty=ty;H.jumpAt=R.t+T-0.42;}
  const d=1-side,u=ENTS.find(e=>e.isUser);
  (R.lastHitRole=R.lastHitRole||{})[side]=role;
@@ -1443,6 +1443,7 @@ function attackContact(B){
  const H=B.meta.hitter,side=H.side;blockRing.visible=false;
  if(H.isUser){
   const J=R.userJump,d=dist2(H,B.tx,B.ty);
+  if(R.userBump&&!J&&d<=1.6){tutEv('bumpover');return freeBall(H,B);}
   if(J&&H.h>0.32&&d<=1.4){
    const p=clamp(J.grade*(0.4+attr('spk')/170)*(0.6+B.meta.sq*0.4),0.1,1);
    const inp=readInput(),tip=!!(keys.ShiftLeft||keys.ShiftRight||touch.tip);
@@ -1575,6 +1576,20 @@ function action(choice){
  }
  userJump();
 }
+function simpleHit(){
+ // left click: the simple touch for whatever hit number this is (1st = bump, 2nd = set, 3rd = safe bump over)
+ if(!inGame||!R||paused)return;
+ const u=userEnt(),B=R.ball;
+ if(R.phase==='serve')return action();
+ if(R.phase!=='live'||!B||B.state!=='air')return;
+ if(B.rec===u&&(INCOMING.includes(B.kind)||B.kind==='pass'))return action();
+ if(B.kind==='set'&&B.meta.hitter===u){
+  if(R.userBump||R.userJump)return;
+  const g=gradePress(B.T-B.t,0.1,0.55);
+  if(g===null){flash('TOO EARLY! TRY AGAIN');return;}
+  R.userBump={grade:g};u.pose='pass';u.poseT=0.6;flash('BUMP OVER');
+ }
+}
 function setChoice(i){
  if(!R||R.phase!=='live')return;const u=userEnt(),B=R.ball;
  if(B.kind==='pass'&&B.rec===u)return action(['OH','MB','RS'][i]);
@@ -1654,7 +1669,7 @@ function renderActions(key){
  if(key==='serve'){mk('ca','SERVE',()=>action());}
  else if(key==='pass'){mk('ca','BUMP',()=>action());hold('s','SPRINT','sprint');}
  else if(key==='set'){const r=document.createElement('div');r.style.cssText='display:flex;gap:8px';a.appendChild(r);[['LEFT','OH'],['MID','MB'],['RIGHT','RS']].forEach(([l,v])=>{const b=document.createElement('button');b.className='ab2 j';b.style.cssText='width:70px;height:70px;font-size:12px';b.textContent='SET '+l;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();action(v);});r.appendChild(b);});hold('s','SPRINT','sprint');}
- else if(key==='hit'){mk('ca','JUMP',()=>action());hold('t','HOLD TIP','tip');hold('s','SPRINT','sprint');}
+ else if(key==='hit'){mk('ca','JUMP',()=>action());mk('j','BUMP OVER',simpleHit);hold('t','HOLD TIP','tip');hold('s','SPRINT','sprint');}
  else if(key==='block'){mk('ca','BLOCK',()=>action());hold('s','SPRINT','sprint');}
  else if(key==='call'){mk('cb','CALL FOR SET',callSet);hold('s','SPRINT','sprint');}
  else if(key==='live'){mk('j','JUMP',()=>action());hold('s','SPRINT','sprint');}
@@ -1662,18 +1677,18 @@ function renderActions(key){
 }
 function renderControls(key){
  const el=$('ctl'),T=touchMode;
- const K={move:T?'STICK':'WASD',sprint:T?'SPRINT':'SHIFT',act:T?'BIG BUTTON':'SPACE / CLICK',aim:T?'STICK L/R':'A / D',tip:T?'HOLD TIP':'HOLD SHIFT',set:T?'SET L/M/R':'1 / 2 / 3',call:T?'CALL':'E'};
+ const K={move:T?'STICK':'WASD',sprint:T?'SPRINT':'SHIFT',act:T?'BIG BUTTON':'SPACE / L-CLICK',jump:T?'JUMP':'SPACE',bump:T?'BUMP OVER':'L-CLICK',aim:T?'STICK L/R':'A / D',tip:T?'HOLD TIP':'HOLD SHIFT',set:T?'SET L/M/R':'1 / 2 / 3',call:T?'CALL':'E'};
  let title='',rows=[];
  const u=R&&userEnt();
  if(key==='serve'){title='YOUR SERVE';rows=[[K.aim,'Slide along the line to aim'],[K.act,'Serve when the needle is in the green'],['TIP','Too soft hits the net, too hard goes long']];}
  else if(key==='wait'){title=R.serveSide===0?'YOUR TEAM IS SERVING':'THEY ARE SERVING';rows=[[K.move,'Get in position'],['GOAL',u.role==='S'?'Get to the setter spot near the net':u.role==='MB'?'Watch their hitters and get ready to block':'Get ready to pass the serve']];}
  else if(key==='pass'){title='BALL IS COMING TO YOU!';rows=[[K.move,'Get to the green ring'],[K.act,'BUMP right as the white ring closes on the green one'],[K.sprint,'Sprint to get there in time']];}
- else if(key==='set'){title='YOU SET THIS ONE';rows=[[K.move,'Get under the ball (green ring)'],[K.set,'Set left, middle or right as the rings meet'],[K.act,'Auto set to the best hitter']];}
- else if(key==='hit'){title='THE SET IS YOURS!';rows=[[K.move,'Run to the green ring'],[K.act,'JUMP as the white ring closes'],[K.aim,'Aim the spike while in the air'],[K.tip,'Tip it softly over the block']];}
- else if(key==='block'){title='BLOCK!';rows=[[K.move,'Slide to the red mark at the net'],[K.act,'Jump as their hitter swings'],['TIP','Timing matters: jump with the hitter']];}
+ else if(key==='set'){title='YOU SET THIS ONE';rows=[[K.move,'Get under the ball (green ring)'],[K.set,'Set left, middle or right as the rings meet'],[T?'SET BUTTON':'L-CLICK / SPACE','Simple set to the best hitter']];}
+ else if(key==='hit'){title='THE SET IS YOURS!';rows=[[K.move,'Run to the green ring'],[K.jump,'JUMP to spike as the white ring closes'],[K.bump,'Safe bump over the net (no jump)'],[K.aim,'Aim the spike while in the air'],[K.tip,'Tip it softly over the block']];}
+ else if(key==='block'){title='BLOCK!';rows=[[K.move,'Slide to the red mark at the net'],[K.jump,'Jump as their hitter swings'],['TIP','Timing matters: jump with the hitter']];}
  else if(key==='call'){title='GET READY TO HIT';rows=[[K.move,'Back off the net for your approach'],[K.call,'Call for the set'],[K.sprint,'Sprint (uses stamina)']];}
  else if(key==='move'){title='MOVE AROUND';rows=[[K.move,'Run'],[K.sprint,'Sprint (uses stamina)'],['GOAL','Step into the green ring']];}
- else if(key==='live'){title='RALLY IS LIVE';rows=[[K.move,'Move into position'],[K.sprint,'Sprint'],[K.act,'Jump']];}
+ else if(key==='live'){title='RALLY IS LIVE';rows=[[K.move,'Move into position'],[K.sprint,'Sprint'],[K.jump,'Jump']];}
  if(!title){el.classList.remove('on');return;}
  el.innerHTML=`<div class="ct">${title}</div>${rows.map(r=>`<div class="r"><kbd>${r[0]}</kbd><span>${r[1]}</span></div>`).join('')}${key!=='serve'&&key!=='wait'?'<div class="st"><i id="stamBar"></i></div><div class="sl">STAMINA</div>':''}`;
  el.classList.add('on');
@@ -1689,7 +1704,7 @@ function updateCues(){
  else if(B.kind==='set'&&B.meta.hitter===u){ideal=0.42;word='JUMP!';}
  if(ideal===null){cue.style.display='none';timeRing.visible=false;landRing.visible=false;return;}
  landRing.visible=true;landRing.position.set(B.tx,0.04,-B.ty);landRing.material.opacity=0.55+Math.sin(performance.now()*0.012)*0.3;
- const done=(word==='JUMP!'?R.userJump:R.userPress);
+ const done=(word==='JUMP!'?(R.userJump||R.userBump):R.userPress);
  const rem=B.T-B.t,off=rem-ideal;
  if(done){timeRing.visible=false;cue.style.display='none';return;}
  cueOn=true;
@@ -1712,7 +1727,7 @@ addEventListener('keydown',e=>{
  if(R.phase==='dead'&&e.code==='Enter'&&R.deadT<1.4)R.deadT=0;
 });
 addEventListener('keyup',e=>{keys[e.code]=false;});
-canvas.addEventListener('pointerdown',e=>{if(!inGame||!R||paused)return;if(e.button===0)action();});
+canvas.addEventListener('pointerdown',e=>{if(!inGame||!R||paused)return;if(e.button===0)simpleHit();});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 {
@@ -1799,7 +1814,7 @@ function loop(now){
 
 /* ================= TUTORIAL ================= */
 let TUT=null,cueOn=false;
-function tk(){const T=touchMode;return {act:T?'the big button':'SPACE (or left click)',move:T?'the stick (drag on the left side)':'W A S D',aim:T?'the stick left or right':'A or D',tip:T?'HOLD TIP':'SHIFT',set:T?'SET LEFT / MID / RIGHT':'1, 2 or 3',call:T?'CALL FOR SET':'E',sprint:T?'SPRINT':'SHIFT'};}
+function tk(){const T=touchMode;return {act:T?'the big button':'SPACE (or left click)',jump:T?'the JUMP button':'SPACE',bump:T?'BUMP OVER':'left click',move:T?'the stick (drag on the left side)':'W A S D',aim:T?'the stick left or right':'A or D',tip:T?'HOLD TIP':'SHIFT',set:T?'SET LEFT / MID / RIGHT':'1, 2 or 3',call:T?'CALL FOR SET':'E',sprint:T?'SPRINT':'SHIFT'};}
 const TUT_LESSONS={
  move:{title:'Moving',need:1,
   body:k=>`Your player has the <b class="gold">yellow ring</b> under their feet.<br><br>Use <b>${k.move}</b> to run. Hold <b>${k.sprint}</b> to sprint (it uses stamina).<br><br><b>Run into the 3 green rings.</b>`,
@@ -1811,24 +1826,24 @@ const TUT_LESSONS={
   fail:'The ball hit the floor. Get in the green ring and press when the rings meet.',
   start(){TUT.serveAtUser=true;tutBase(1);}},
  hit:{title:'Spiking',need:2,
-  body:k=>`Your setter will set you the ball.<br><br>1. Run to the <b class="win">green ring</b> near the net.<br>2. Press <b>${k.act}</b> to <b>jump</b> as the white ring closes on it.<br><br>You hit the ball automatically at the top of your jump.${career.pos==='MB'?'<br><br>Middles get fast, quick sets. Be ready!':''}`,
-  coach:k=>`Run to the green ring, press ${k.act} to jump as the rings meet`,
+  body:k=>`Your setter will set you the ball.<br><br>1. Run to the <b class="win">green ring</b> near the net.<br>2. Press <b>${k.jump}</b> to <b>jump</b> as the white ring closes on it.<br><br>You hit the ball automatically at the top of your jump.<br><br>Tip: <b>${k.bump}</b> is the safe option. It just bumps the ball over the net without jumping.${career.pos==='MB'?'<br><br>Middles get fast, quick sets. Be ready!':''}`,
+  coach:k=>`Run to the green ring, press ${k.jump} to jump as the rings meet`,
   start(){TUT.forceHitter={0:career.pos};tutPass(0);}},
  aim:{title:'Aiming your spike',need:1,
   body:k=>`Now aim it. <b>While you're in the air</b>, hold <b>${k.aim}</b> to spike to the left or right side of the court.<br><br>Aim away from the defenders to score!`,
-  coach:k=>`Jump, then hold ${k.aim} while in the air`,
+  coach:k=>`Jump with ${k.jump}, then hold ${k.aim} while in the air`,
   start(){TUT.forceHitter={0:career.pos};tutPass(0);}},
  tip:{title:'Tipping',need:1,
   body:k=>`Big blockers in your way? Tip it!<br><br>Hold <b>${k.tip}</b> when you hit to softly tip the ball over the block into the empty court.`,
-  coach:k=>`Jump and hold ${k.tip} as you hit`,
+  coach:k=>`Jump with ${k.jump} and hold ${k.tip} as you hit`,
   start(){TUT.forceHitter={0:career.pos};tutPass(0);}},
  set:{title:'Setting',need:3,
-  body:k=>`You're the setter: your teammates pass the ball to you.<br><br>1. Get under the ball (the <b class="win">green ring</b>).<br>2. Press <b>${k.set}</b> as the rings meet:<br>&nbsp;&nbsp;<b>1</b> = left (outside hitter)<br>&nbsp;&nbsp;<b>2</b> = middle (quick set)<br>&nbsp;&nbsp;<b>3</b> = right<br><br>${touchMode?'':'<b>SPACE</b> picks a hitter for you. '}Let's set all three.`,
+  body:k=>`You're the setter: your teammates pass the ball to you.<br><br>1. Get under the ball (the <b class="win">green ring</b>).<br>2. Press <b>${k.set}</b> as the rings meet:<br>&nbsp;&nbsp;<b>1</b> = left (outside hitter)<br>&nbsp;&nbsp;<b>2</b> = middle (quick set)<br>&nbsp;&nbsp;<b>3</b> = right<br><br>${touchMode?'':'<b>Left click</b> (or SPACE) does a simple set to the best hitter. '}Let's set all three.`,
   coach:k=>`Get under the ball. Set ${['LEFT (1)','MIDDLE (2)','RIGHT (3)'][TUT.got]} as the rings meet`,
   start(){tutPass(0);}},
  block:{title:'Blocking',need:career=>career.pos==='MB'?2:1,
-  body:k=>`When the other team sets their hitter, a <b class="loss">red mark</b> appears on the net where they'll hit.<br><br>1. Slide to the red mark with ${k.move}.<br>2. Press <b>${k.act}</b> to jump <b>just as their hitter jumps</b>.<br><br>Get your hands up in front of them to stuff the ball!`,
-  coach:k=>`Slide to the red mark, jump with ${k.act} when their hitter jumps`,
+  body:k=>`When the other team sets their hitter, a <b class="loss">red mark</b> appears on the net where they'll hit.<br><br>1. Slide to the red mark with ${k.move}.<br>2. Press <b>${k.jump}</b> to jump <b>just as their hitter jumps</b>.<br><br>Get your hands up in front of them to stuff the ball!`,
+  coach:k=>`Slide to the red mark, jump with ${k.jump} when their hitter jumps`,
   start(){const u=userEnt();let best='OH',bd=99;for(const r of FRONT){const d=Math.abs(mir(1,HIT_SPOT[r])[0]-u.x);if(d<bd){bd=d;best=r;}}TUT.forceHitter={1:best};tutPass(1);}},
  serve:{title:'Serving',need:2,
   body:k=>`Every point starts with a serve.<br><br>1. Slide along the back line with <b>${k.aim}</b> to aim.<br>2. The needle on the power bar swings back and forth. Press <b>${k.act}</b> while it's in the <b class="win">GREEN</b> part.<br><br>Red on the left = too soft (net). Red on the right = too hard (out).`,
@@ -1908,7 +1923,8 @@ function tutEv(name,d){
    if(id==='aim'&&d.tip)return tutResolve(false,'That was a tip. Swing hard and aim it this time.');
    return tutResolve(true,id==='tip'?'Soft touch! Tips are great when the block is up.':id==='aim'?`Aimed spike to the ${d.aim<0?'left':'right'}!`:d.g>=1?'Perfect timing! Huge swing!':d.g>=0.78?'Great swing! Nice timing.':'You got a swing on it! Jump closer to when the rings meet for more power.',1.5);
   }
-  if(name==='freeball')return tutResolve(false,`You didn't jump in time, so you just bumped it over. Press ${k.act} as the white ring closes.`);
+  if(name==='freeball')return tutResolve(false,`You didn't jump in time, so you just bumped it over. Press ${k.jump} as the white ring closes.`);
+  if(name==='bumpover')return tutResolve(false,`That was a safe bump over (${k.bump}). To spike, press ${k.jump} to jump.`);
   if(name==='hitmiss')return tutResolve(false,'You weren\'t at the green ring. Run there as soon as the set goes up.');
  }
  if(id==='set'){
@@ -1923,7 +1939,7 @@ function tutEv(name,d){
  if(id==='block'&&name==='block'){
   if(d.inBlock)return tutResolve(true,d.stuff?'STUFF BLOCK! You sent it straight back down.':'Great block! Your hands were up right in front of the hitter.',1.5);
   if(d.jumped)return tutResolve(false,d.near?'Right spot, but your timing was off. Jump just as their hitter jumps.':'You jumped, but not in front of the hitter. Slide to the red mark first.');
-  return tutResolve(false,`Jump with ${k.act} when their hitter jumps!`);
+  return tutResolve(false,`Jump with ${k.jump} when their hitter jumps!`);
  }
  if(id==='serve'&&name==='serve'){
   if(d.fault)return tutResolve(false,d.fault==='net'?'Too soft, it hit the net. Wait for the needle to reach the green.':'Too hard, it flew long. Press a bit earlier, in the green.',1.3);
