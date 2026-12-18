@@ -141,6 +141,9 @@ th{opacity:.6;font-size:11px;text-transform:uppercase;letter-spacing:1px}
 body.touch #ctl{left:64px;top:calc(10px + env(safe-area-inset-top));bottom:auto;width:230px;font-size:11px;padding:8px 10px}
 body.touch #ctl kbd{min-width:62px;font-size:10px}
 body.touch #tip{display:none!important}
+#coach{position:absolute;top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(255,209,102,.95);color:#2a1200;font-weight:900;font-size:15px;padding:8px 14px;border-radius:12px;text-align:center;max-width:min(520px,90vw);box-shadow:0 4px 14px rgba(0,0,0,.4);display:none}
+#coach.on{display:block}
+@media (max-width:600px){body.touch #coach{top:auto;bottom:calc(205px + env(safe-area-inset-bottom));font-size:13px}}
 @media (max-width:600px){body.touch #ctl{left:10px;top:calc(62px + env(safe-area-inset-top));width:calc(100% - 20px);max-width:330px}}
 body:not(.touch) #acts,body:not(.touch) #joyZone{display:none!important}
 body:not(.touch) #snapBtn{left:auto;right:20px;transform:none}
@@ -157,6 +160,9 @@ body:not(.touch) #snapBtn{left:auto;right:20px;transform:none}
 body:not(.touch) #meter{bottom:calc(60px + env(safe-area-inset-bottom))}
 #meterZone{display:none}
 #tip{display:none!important}
+#coach{position:absolute;top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(255,209,102,.95);color:#2a1200;font-weight:900;font-size:15px;padding:8px 14px;border-radius:12px;text-align:center;max-width:min(520px,90vw);box-shadow:0 4px 14px rgba(0,0,0,.4);display:none}
+#coach.on{display:block}
+@media (max-width:600px){body.touch #coach{top:auto;bottom:calc(205px + env(safe-area-inset-bottom));font-size:13px}}
 @media (max-width:600px){body.touch #ctl{left:10px;top:calc(62px + env(safe-area-inset-top));width:calc(100% - 20px);max-width:330px}}
 </style>
 
@@ -205,6 +211,7 @@ body:not(.touch) #meter{bottom:calc(60px + env(safe-area-inset-bottom))}
   <div id="tip"></div>
   <div id="ctl"></div>
   <div id="catchCue"></div>
+  <div id="coach"></div>
   <div id="meter"><i id="meterZone"></i><b id="meterNeedle"></b><span>SERVE POWER</span></div>
   <div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div></div>
   <div id="acts"></div>
@@ -503,7 +510,8 @@ function startCareer(){
  setCourtColors(career.team.color,career.team.short.toUpperCase());
  showInfo(`<h2>WELCOME TO THE TEAM</h2><div class="card"><div class="pl"><div class="jn" style="background:${career.team.color}">#${num}</div><div><div class="nm">${name}</div><div class="mt">${POS_INFO[career.pos][0]} · ${career.team.name}</div></div><div class="ovr"><b>${ovr()}</b><span>OVR</span></div></div></div>
  <div class="card" style="font-size:14px;line-height:1.5">You're a 14-year-old freshman with big dreams. Win matches, stack stats and earn skill points to train.<br><br>🏫 <b>High School</b> → 4 seasons, get recruited<br>🎓 <b>College</b> → chase titles, declare for the draft<br>🏟️ <b>Pro</b> → contracts, MVPs, the Rush Cup</div>
- <button class="btn green" onclick="showHub()">Let's Go</button>`);
+ <div class="card" style="text-align:center;border-color:#ffd166"><div style="font-weight:800">New to Spike Rush?</div><div class="mt" style="margin-top:4px">A quick slow-motion tutorial teaches you every button for your position.</div></div>
+ <button class="btn green" onclick="startTutorial()">🎓 Learn to Play</button><button class="btn alt small" onclick="showHub()">Skip for now</button>`);
 }
 function showHub(){
  inGame=false;$('hud').classList.remove('show');
@@ -516,10 +524,11 @@ function showHub(){
  ${o.bye?`<div class="next">${nextLabel()}: 😴 BYE WEEK</div><div class="mt">No match this week. Rest up and train.</div>`:`<div class="next">${nextLabel()}: vs ${o.name}${jv?' (JV)':''}</div>`}${o.rival?`<div class="rv" style="margin:2px 0 4px">🔥 RIVALRY MATCH vs ${RIVAL}</div>`:''}${o.bye?'':`<div class="mt">Opponent rating ${o.rating-(jv?6:0)} · Your team ${c.team.rating-(jv?6:0)}</div>`}
  ${lg?`<div class="mt" style="margin-top:8px">Last match: <b class="${lg.win?'win':'loss'}">${lg.win?'W':'L'} ${lg.you}-${lg.them}</b> (sets) vs ${lg.opp}</div>`:''}</div>
  <div class="card"><h3>Depth Chart</h3><div class="next">${roleName()}</div>${isTop()?`<div class="bar" style="margin:8px 0 6px"><i style="width:${c.trust||0}%;${(c.trust||0)<30?'background:#ff6b6b':''}"></i></div><div class="mt">Coach trust <b>${c.trust||0}/100</b> · You're the starter. Play badly and you can lose the job.</div>`:`<div class="bar" style="margin:8px 0 6px"><i style="width:${c.trust||0}%"></i></div><div class="mt">Coach trust <b>${c.trust||0}/100</b> · Next: <b>${ROLES[c.stage][c.role+1]}</b></div><div class="mt" style="margin-top:4px">${isFull()?'You start JV matches. Play well to get called up to varsity.':'Coach subs you in for a few big rallies each match. Make them count to move up.'}</div>`}</div>
+ ${c.tutDone?'':`<div class="card" style="text-align:center;border-color:#ffd166"><div style="font-weight:800">🎓 Confused? Play the tutorial first</div><div class="mt" style="margin:4px 0 6px">Slow-motion lessons teach you every button. +1 skill point when you finish.</div><button class="btn small" onclick="startTutorial()">Start Tutorial</button></div>`}
  ${o.bye?`<button class="btn green" onclick="byeWeek()">😴 Take the Bye Week</button>`:`<button class="btn green" onclick="startGame()">🏐 Play Match</button>`}
  <div class="row">${o.bye?'':`<button class="btn alt small" style="min-width:122px" onclick="simGame()">⏩ Sim Match</button>`}<button class="btn alt small" style="min-width:122px" onclick="showTrain()">💪 Training${c.sp?`<span class="spb">${c.sp}</span>`:''}</button></div>
  <div class="row"><button class="btn alt small" style="min-width:122px" onclick="showStats()">📊 Career</button><button class="btn alt small" style="min-width:122px" onclick="showLookEditor(true)">👕 My Look</button></div>
- <div class="row"><button class="btn alt small" style="min-width:122px" onclick="showSettings('hub')">⚙️ Settings</button></div>
+ <div class="row"><button class="btn alt small" style="min-width:122px" onclick="showSettings('hub')">⚙️ Settings</button><button class="btn alt small" style="min-width:122px" onclick="startTutorial()">🎓 Tutorial</button></div>
  ${c.stage==='PRO'?`<div class="card" style="text-align:center"><div class="mt">Contract: <b class="gold">$${c.salary.toFixed(1)}M</b>/yr · Career earnings <b class="gold">$${c.money.toFixed(1)}M</b> · Rush Cups: <b class="gold">${c.titles.filter(t=>t.includes('Rush Cup')).length}</b></div></div>`:''}
  <div class="row"><button class="btn alt small" style="min-width:122px" onclick="showTitle()">Main Menu</button><button class="btn alt small" style="min-width:122px" onclick="goHub()">🎮 My Games</button></div>
  ${c.stage==='PRO'?`<button class="btn red small" onclick="confirmRetire()">Retire</button>`:''}`;
@@ -1149,7 +1158,8 @@ function simPoint(){return addPoint(Math.random()<pointProb()?0:1);}
 function wouldEnd(side){const t=setTarget(),a=G.pts[side]+1,b=G.pts[1-side];return a>=t&&a-b>=2;}
 function simCapped(k){for(let i=0;i<k;i++){const s=Math.random()<pointProb()?0:1;if(wouldEnd(s))break;addPoint(s);}}
 function updateScoreboard(){
- if(!G)return;$('scA').textContent=G.pts[0];$('scB').textContent=G.pts[1];$('sbQ').textContent=`SET ${Math.min(G.setNo,3)}`;$('sbDD').textContent=`Sets ${G.sets[0]}-${G.sets[1]}`;
+ if(!G)return;if(G.mode==='tutorial'){$('scA').textContent='🎓';$('scB').textContent='';$('sbQ').textContent='TUTORIAL';$('sbDD').textContent=TUT&&TUT.L?TUT.L.title:'';drawJumbo('PRACTICE','TUTORIAL',TUT&&TUT.L?TUT.L.title.toUpperCase():'');return;}
+ $('scA').textContent=G.pts[0];$('scB').textContent=G.pts[1];$('sbQ').textContent=`SET ${Math.min(G.setNo,3)}`;$('sbDD').textContent=`Sets ${G.sets[0]}-${G.sets[1]}`;
  drawJumbo(`SET ${Math.min(G.setNo,3)} · SETS ${G.sets[0]}-${G.sets[1]}`,`${abbr(career.team)} ${G.pts[0]} - ${G.pts[1]} ${G.opp.abbr}`,G.serving===0?`${career.team.short} serving`:`${G.opp.short} serving`);
 }
 function startGame(){
@@ -1217,11 +1227,11 @@ function endGame(note){
  finishGame(G.sets[0],G.sets[1],S,G.opp,false,(note?note+' · ':'')+sets,G.mode==='moments'?G.trust:null);
 }
 function openPause(){if(!inGame)return;paused=true;
- $('pause').innerHTML=`<div class="card"><h2>PAUSED</h2><div class="mt" style="margin-bottom:10px">${abbr(career.team)} ${G.pts[0]} – ${G.pts[1]} ${G.opp.abbr} · Set ${Math.min(G.setNo,3)} · Sets ${G.sets[0]}-${G.sets[1]}</div>
+ $('pause').innerHTML=`<div class="card"><h2>PAUSED</h2><div class="mt" style="margin-bottom:10px">${G.mode==='tutorial'?'Tutorial · '+(TUT&&TUT.L?TUT.L.title:''):`${abbr(career.team)} ${G.pts[0]} – ${G.pts[1]} ${G.opp.abbr} · Set ${Math.min(G.setNo,3)} · Sets ${G.sets[0]}-${G.sets[1]}`}</div>
  <button class="btn green" onclick="closePause()">Resume</button>
  <button class="btn alt" onclick="settings.cam=settings.cam==='close'?'far':'close';saveSettings();openPause()">Camera: ${settings.cam==='close'?'Close':'Far'}</button>
  <button class="btn alt" onclick="settings.sound=!settings.sound;saveSettings();openPause()">Sound: ${settings.sound?'On':'Off'}</button>
- <button class="btn red" onclick="simRest()">Sim Rest of Match</button></div>`;
+ ${G.mode==='tutorial'?'<button class="btn red" onclick="tutExit()">Exit Tutorial</button>':'<button class="btn red" onclick="simRest()">Sim Rest of Match</button>'}</div>`;
  $('pause').classList.add('show');}
 function closePause(){paused=false;$('pause').classList.remove('show');}
 function simRest(){
@@ -1236,7 +1246,7 @@ function beginRally(serveSide,forceUser){
  clearRally();hideBanner();
  for(const e of ENTS){const [bx,by]=mir(e.side,BASE[e.role]);e.x=e.tx=bx;e.y=e.ty=by;e.vx=e.vy=0;e.h=0;e.vh=0;e.jumpAt=null;e.pose=null;e.dive=0;e.face=e.side?0:Math.PI;}
  let userServe=false;
- if(serveSide===0){if(forceUser!==undefined&&G.mode==='moments')userServe=!!forceUser;else if(G.mode==='full')userServe=(G.ourServes++%2===0);}
+ if(serveSide===0){if(forceUser!==undefined&&G.mode!=='full')userServe=!!forceUser;else if(G.mode==='full')userServe=(G.ourServes++%2===0);}
  const server=userServe?ENTS.find(e=>e.isUser):ent(serveSide,'DS');
  const sp=mir(serveSide,[userServe?1.5:rand(-2.5,2.5),-9.9]);server.x=server.tx=sp[0];server.y=server.ty=sp[1];
  R={phase:userServe?'serve':'pre',serveSide,server,t:0,preT:1.7,ball:{state:'held',holder:server},touch:{side:serveSide,n:0},called:false,userPress:null,userJump:null,userBlock:null,lastSet:null,log:{good:false,err:false},meterT:0,deadT:0,winner:null};
@@ -1271,11 +1281,14 @@ function doServe(server,power,aimX){
   if(!fault&&Math.random()<clamp(0.05-attr('srv')*0.0004,0.005,0.05))fault=Math.random()<.5?'net':'long';
  }else{a=clamp(rand(0.25,0.85)*(0.6+skillOf(s)/220),0.1,0.95);if(Math.random()<clamp(0.1-(skillOf(s)-55)*0.002,0.03,0.12))fault=Math.random()<.5?'net':'long';}
  let tx=clamp((user?aimX*3.7:rand(-3.6,3.6))+rand(-0.5,0.5),-4.4,4.4),depth=user?3+power*5.6:rand(3,8.4);
+ if(!user&&G.mode==='tutorial'&&TUT&&TUT.serveAtUser){const u=userEnt();fault=null;a=0.12;tx=clamp(u.x+rand(-0.7,0.7),-4,4);depth=clamp(-u.y+rand(-0.7,0.7),2.5,8.5);}
+ if(user)tutEv('serve',{fault});
  if(fault==='long'){depth=rand(9.6,11);if(Math.random()<.4)tx=sg*0+(Math.random()<.5?-1:1)*rand(4.7,5.5);}
  const sx=server.x,sy=server.y;
  if(fault==='net'){launch({sx,sy,sh:2.8,tx:tx*0.5,ty:0,th:rand(1.5,2.2),T:0.8,apex:0.6,kind:'netfault',side:d,meta:{server}});return;}
  const ty=sg*depth,out=isOut(tx,ty);
- const rec=out?nearestOn(d,tx,ty,e=>e.role!=='S'&&e.role!=='MB'):nearestOn(d,tx,ty,e=>e.role!=='S'&&e.role!=='MB');
+ let rec=nearestOn(d,tx,ty,e=>e.role!=='S'&&e.role!=='MB');
+ if(!user&&G.mode==='tutorial'&&TUT&&TUT.serveAtUser){rec=userEnt();}
  launch({sx,sy,sh:2.8,tx,ty,th:0.8,T:1.5-a*0.35,apex:0.5,clear:2.75+(1-a)*0.6,kind:'serve',side:d,rec,meta:{q:a,server,attacker:server}});
  if(rec&&!rec.isUser&&out&&Math.random()<0.88){rec.tx=rec.x;rec.ty=rec.y;}
  R.phase='live';R.touch={side:d,n:0};
@@ -1294,6 +1307,7 @@ function incoming(B){
    return firstTouch(side,rec,q,!isServe);
   }
   if(out)return pointOut(B,side);
+  tutEv('miss');
   if(isServe){G.stats.re++;R.log.err=true;return rallyEnd(from,'ACE','You couldn\'t get to the serve','#ff6b6b');}
   R.log.err=R.log.err||d<reach+0.8;
   return killLands(B,from);
@@ -1321,7 +1335,7 @@ function killLands(B,from){
 }
 /* ---- 1st touch: pass / dig ---- */
 function firstTouch(side,e,q,isDig){
- e.pose='pass';e.poseT=0.45;sfx.bump();
+ const pressed=!!R.userPress;e.pose='pass';e.poseT=0.45;sfx.bump();if(e.isUser)tutEv('pass',{q,pressed});
  if(e.isUser){flash(q>=0.75?'PERFECT PASS!':q>=0.45?'GOOD PASS':'SHAKY PASS');}
  const B=R.ball,[bx,by]=[B.tx,B.ty];
  if(q<0.12){
@@ -1343,6 +1357,7 @@ function firstTouch(side,e,q,isDig){
 }
 /* ---- 2nd touch: set ---- */
 function pickHitter(side,q,setter){
+ if(G.mode==='tutorial'&&TUT&&TUT.forceHitter&&TUT.forceHitter[side])return TUT.forceHitter[side];
  const avail=['OH','RS'].concat(q>=0.3?['MB']:[]).filter(r=>ent(side,r)!==setter);
  const u=ENTS.find(e=>e.isUser);
  if(side===0&&avail.includes(u.role)&&u.role!=='S'){const p=R.called?0.85:G.mode==='moments'?0.72:(u.role==='OH'?0.5:0.48);if(Math.random()<p)return u.role;}
@@ -1354,10 +1369,11 @@ function setContact(B){
  let sq,role;
  if(setter.isUser){
   const pr=R.userPress,d=dist2(setter,B.tx,B.ty),reach=1.3+attr('agi')*0.004;
-  if(d>reach){G.stats.re++;R.log.err=true;launch({sx:B.tx,sy:B.ty,sh:2.5,tx:B.tx+rand(-0.5,0.5),ty:B.ty+(side?0.6:-0.6),th:0.16,T:0.5,kind:'drop',side});return rallyEnd(1-side,'MISSED SET','You didn\'t get to the ball','#ff6b6b');}
+  if(d>reach){tutEv('setmiss');G.stats.re++;R.log.err=true;launch({sx:B.tx,sy:B.ty,sh:2.5,tx:B.tx+rand(-0.5,0.5),ty:B.ty+(side?0.6:-0.6),th:0.16,T:0.5,kind:'drop',side});return rallyEnd(1-side,'MISSED SET','You didn\'t get to the ball','#ff6b6b');}
   sq=pr?uq(pr.grade,attr('set')):0.3;
   role=pr&&pr.choice?pr.choice:pickHitter(side,B.meta.q,setter);
   if(role==='MB'&&B.meta.q<0.3&&sq<0.5)sq*=0.6;
+  tutEv('set',{pressed:!!pr,role});
   flash(sq>=0.75?'PERFECT SET!':sq>=0.45?'NICE SET':'LOOSE SET');
  }else{
   sq=clamp(B.meta.q*0.45+rand(0.25,0.55)*(0.6+skillOf(side)/200),0.1,1);
@@ -1388,8 +1404,8 @@ function attackContact(B){
    const inp=readInput(),tip=!!(keys.ShiftLeft||keys.ShiftRight||touch.tip);
    return resolveAttack(H,p,inp.x,tip,B);
   }
-  if(d<=2.3){flash('FREE BALL');return freeBall(H,B);}
-  R.log.err=true;launch({sx:B.tx,sy:B.ty,sh:3,tx:B.tx,ty:B.ty+(side?0.4:-0.4),th:0.16,T:0.6,kind:'drop',side});
+  if(d<=2.3){tutEv('freeball');flash('FREE BALL');return freeBall(H,B);}
+  tutEv('hitmiss');R.log.err=true;launch({sx:B.tx,sy:B.ty,sh:3,tx:B.tx,ty:B.ty+(side?0.4:-0.4),th:0.16,T:0.6,kind:'drop',side});
   return rallyEnd(1-side,'MISSED IT','You weren\'t there for the set','#ff6b6b');
  }
  if(H.h<0.2&&dist2(H,B.tx,B.ty)>1.6)return freeBall(H,B);
@@ -1405,8 +1421,9 @@ function freeBall(H,B){
 function resolveAttack(H,p,aim,tip,B){
  const a=H.side,d=1-a,sg=d?1:-1;H.pose='spike';H.poseT=0.45;sfx.spike();
  const atkR=H.isUser?(attr('spk')*0.6+skillOf(a)*0.4):skillOf(a),defR=skillOf(d);
- if(H.isUser)G.stats.att++;
- const eP=clamp(0.05+(1-p)*0.14-(tip?0.03:0)+(H.isUser&&Math.abs(aim)>0.85&&!tip?0.06:0),0.02,0.3);
+ if(H.isUser){G.stats.att++;tutEv('hit',{p,aim,tip,g:R.userJump?R.userJump.grade:0.5});}
+ let eP=clamp(0.05+(1-p)*0.14-(tip?0.03:0)+(H.isUser&&Math.abs(aim)>0.85&&!tip?0.06:0),0.02,0.3);
+ if(G.mode==='tutorial')eP=H.isUser?eP*0.5:0;
  if(Math.random()<eP){
   if(H.isUser){G.stats.ae++;R.log.err=true;}
   if(Math.random()<0.45){launch({sx:B.tx,sy:B.ty,sh:3,tx:B.tx*0.9,ty:-sg*0.35,th:0.16,T:0.55,apex:-0.4,kind:'drop',side:a});return rallyEnd(d,'INTO THE NET',a===0?'Attack error':'Their attack error',a===0?'#ff6b6b':'#5cf08a');}
@@ -1418,7 +1435,9 @@ function resolveAttack(H,p,aim,tip,B){
  let stuff=0;
  for(const b of blockers){let c=b.isUser?0.12+attr('blk')*0.0035*(R.userBlock?R.userBlock.grade:0.6):0.1+(defR-atkR)*0.004;c=clamp(c,0.03,0.5);stuff=1-(1-stuff)*(1-c);}
  stuff*=(tip?0.35:1)*(1.15-p*0.3);
- if(Math.random()<stuff){
+ const stuffed=Math.random()<stuff;
+ if(!H.isUser&&G.mode==='tutorial'){const u=userEnt();tutEv('block',{inBlock:blockers.includes(u),stuff:stuffed&&blockers.includes(u),jumped:!!R.userBlock,near:Math.abs(u.x-B.tx)<1.3});}
+ if(stuffed){
   const ub=blockers.find(b=>b.isUser);if(ub){G.stats.blk++;R.log.good=true;}
   if(H.isUser){G.stats.ae++;R.log.err=true;}
   for(const b of blockers){b.pose='block';b.poseT=0.5;}
@@ -1450,6 +1469,7 @@ function rallyEnd(winner,title,sub,col){
 }
 function afterRally(){
  const w=R.winner;hideBanner();
+ if(G.mode==='tutorial'){if(!TUT.resolved)tutResolve(false,TUT.L.fail||'The rally ended before you got your chance. Try again!',0.01);R.phase='over';return;}
  if(G.mode==='moments'){addPoint(w);updateScoreboard();const win=w===0;const L=R.log;R={log:L,phase:'over'};landRing.visible=false;return momentResult(win);}
  G.setPlayed++;G.played++;
  const s=G.setNo;addPoint(w);updateScoreboard();
@@ -1548,6 +1568,7 @@ function userControl(u,dt){
 }
 function stepRally(dt){
  R.t+=dt;
+ if(R.phase==='move')tutMoveCheck();
  if(R.phase==='pre'){R.preT-=dt;if(R.preT<=0)doServe(R.server);}
  if(R.phase==='serve')R.meterT+=dt;
  for(const e of ENTS)moveEnt(e,dt);
@@ -1568,6 +1589,7 @@ function actionKeyNow(){
  if(!inGame||!R||paused)return '';
  const u=userEnt(),B=R.ball;
  if(R.phase==='serve')return 'serve';
+ if(R.phase==='move')return 'move';
  if(R.phase==='pre')return 'wait';
  if(R.phase!=='live'||!B||B.state!=='air')return '';
  if(B.rec===u&&INCOMING.includes(B.kind))return 'pass';
@@ -1591,6 +1613,7 @@ function renderActions(key){
  else if(key==='block'){mk('ca','BLOCK',()=>action());hold('s','SPRINT','sprint');}
  else if(key==='call'){mk('cb','CALL FOR SET',callSet);hold('s','SPRINT','sprint');}
  else if(key==='live'){mk('j','JUMP',()=>action());hold('s','SPRINT','sprint');}
+ else if(key==='move'){hold('s','SPRINT','sprint');}
 }
 function renderControls(key){
  const el=$('ctl'),T=touchMode;
@@ -1604,14 +1627,17 @@ function renderControls(key){
  else if(key==='hit'){title='THE SET IS YOURS!';rows=[[K.move,'Run to the green ring'],[K.act,'JUMP as the white ring closes'],[K.aim,'Aim the spike while in the air'],[K.tip,'Tip it softly over the block']];}
  else if(key==='block'){title='BLOCK!';rows=[[K.move,'Slide to the red mark at the net'],[K.act,'Jump as their hitter swings'],['TIP','Timing matters: jump with the hitter']];}
  else if(key==='call'){title='GET READY TO HIT';rows=[[K.move,'Back off the net for your approach'],[K.call,'Call for the set'],[K.sprint,'Sprint (uses stamina)']];}
+ else if(key==='move'){title='MOVE AROUND';rows=[[K.move,'Run'],[K.sprint,'Sprint (uses stamina)'],['GOAL','Step into the green ring']];}
  else if(key==='live'){title='RALLY IS LIVE';rows=[[K.move,'Move into position'],[K.sprint,'Sprint'],[K.act,'Jump']];}
  if(!title){el.classList.remove('on');return;}
  el.innerHTML=`<div class="ct">${title}</div>${rows.map(r=>`<div class="r"><kbd>${r[0]}</kbd><span>${r[1]}</span></div>`).join('')}${key!=='serve'&&key!=='wait'?'<div class="st"><i id="stamBar"></i></div><div class="sl">STAMINA</div>':''}`;
  el.classList.add('on');
 }
 function updateCues(){
- const cue=$('catchCue');
+ const cue=$('catchCue');cueOn=false;
+ if(R&&R.phase==='move'&&TUT&&TUT.ring){landRing.visible=true;landRing.position.set(TUT.ring[0],0.04,-TUT.ring[1]);landRing.material.opacity=0.55+Math.sin(performance.now()*0.012)*0.3;timeRing.visible=false;cue.style.display='none';return;}
  if(!R||R.phase!=='live'||!R.ball||R.ball.state!=='air'){cue.style.display='none';timeRing.visible=false;landRing.visible=false;return;}
+ {const B0=R.ball,u0=userEnt();if(B0.kind==='set'&&B0.side!==u0.side&&FRONT.includes(u0.role)&&!R.userBlock)cueOn=true;}
  const B=R.ball,u=userEnt();let ideal=null,word='';
  if(B.rec===u&&INCOMING.includes(B.kind)){ideal=0.1;word='BUMP!';}
  else if(B.rec===u&&B.kind==='pass'){ideal=0.1;word='SET!';}
@@ -1621,6 +1647,7 @@ function updateCues(){
  const done=(word==='JUMP!'?R.userJump:R.userPress);
  const rem=B.T-B.t,off=rem-ideal;
  if(done){timeRing.visible=false;cue.style.display='none';return;}
+ cueOn=true;
  timeRing.visible=off<1.1;const s=1+Math.max(0,off)*2.2;timeRing.scale.set(s,1,s);timeRing.position.set(B.tx,0.05,-B.ty);
  timeRing.material.color.set(Math.abs(off)<=0.09?0x5cf08a:0xffffff);
  cue.style.display=Math.abs(off)<=0.2?'block':'none';cue.textContent=word;
@@ -1690,7 +1717,7 @@ function updateMeshes(dt){
   if(R&&R.phase==='dead'&&R.winner===e.side&&!e.isUser&&e.h===0&&Math.random()<0.01)e.vh=3;
  }
  const B=R&&R.ball;
- if(!B){ballMesh.visible=false;ballGlow.material.opacity=0;ballShadow.visible=false;return;}
+ if(!B||B.state==='none'){ballMesh.visible=false;ballGlow.material.opacity=0;ballShadow.visible=false;return;}
  ballMesh.visible=true;
  if(B.state==='held'&&B.holder){const h=B.holder;const tossK=R.phase==='pre'?clamp(1-R.preT/0.6,0,1):0;ballMesh.position.set(h.x+Math.sin(h.face)*0.35,1.2+(R.phase==='pre'&&R.preT<0.6?Math.sin(tossK*Math.PI)*2:0),-h.y+Math.cos(h.face)*0.35);}
  else if(B.state==='air'){const p=ballPos(B);ballMesh.position.set(p[0],p[2],-p[1]);ballMesh.rotation.x+=dt*(B.kind==='attack'?28:9);ballMesh.rotation.z+=dt*4;}
@@ -1713,7 +1740,9 @@ function loop(now){
  const dt=Math.min(0.05,(now-last)/1000);last=now;
  updateWorldFx(dt);
  if(inGame){
-  if(R&&R.phase&&R.phase!=='over'&&!paused&&!$('drv').classList.contains('show'))stepRally(dt);
+  const tdt=G&&G.mode==='tutorial'&&cueOn?dt*0.42:dt;
+  if(R&&R.phase&&R.phase!=='over'&&!paused&&!$('drv').classList.contains('show'))stepRally(tdt);
+  if(G&&G.mode==='tutorial'&&!paused)tutTick(tdt);
   updateCamera(dt);updateMeshes(dt);updateCues();
   if(R&&R.phase==='serve'){const v=meterVal();$('meterNeedle').style.left=(v*100)+'%';}
   const u=ENTS.length&&userEnt(),sb=$('stamBar');if(sb&&u)sb.style.width=u.stam.toFixed(0)+'%';
@@ -1722,6 +1751,145 @@ function loop(now){
  renderer.render(scene,camera);
 }
 
+
+/* ================= TUTORIAL ================= */
+let TUT=null,cueOn=false;
+function tk(){const T=touchMode;return {act:T?'the big button':'SPACE (or left click)',move:T?'the stick (drag on the left side)':'W A S D',aim:T?'the stick left or right':'A or D',tip:T?'HOLD TIP':'SHIFT',set:T?'SET LEFT / MID / RIGHT':'1, 2 or 3',call:T?'CALL FOR SET':'E',sprint:T?'SPRINT':'SHIFT'};}
+const TUT_LESSONS={
+ move:{title:'Moving',need:1,
+  body:k=>`Your player has the <b class="gold">yellow ring</b> under their feet.<br><br>Use <b>${k.move}</b> to run. Hold <b>${k.sprint}</b> to sprint (it uses stamina).<br><br><b>Run into the 3 green rings.</b>`,
+  coach:k=>`Run into the green ring with ${k.move}`,
+  start(){tutBase(0);R.phase='move';R.ball={state:'none'};const u=userEnt();TUT.rings=[[u.x+2.2,u.y-1.8],[u.x-2.4,u.y-3],[u.x,u.y+1.4]].map(p=>[clamp(p[0],-4,4),clamp(p[1],-8.5,-0.8)]);TUT.ring=TUT.rings.shift();}},
+ pass:{title:'Passing (the bump)',need:2,
+  body:k=>`When a serve comes to you, a <b class="win">green ring</b> shows where the ball will land.<br><br>1. Run into the green ring.<br>2. A <b>white ring</b> shrinks toward it. Press <b>${k.act}</b> right when they meet.<br><br>Good passes go to your setter. The game slows down for you here.`,
+  coach:k=>`Get in the green ring, press ${k.act} when the white ring closes`,
+  fail:'The ball hit the floor. Get in the green ring and press when the rings meet.',
+  start(){TUT.serveAtUser=true;tutBase(1);}},
+ hit:{title:'Spiking',need:2,
+  body:k=>`Your setter will set you the ball.<br><br>1. Run to the <b class="win">green ring</b> near the net.<br>2. Press <b>${k.act}</b> to <b>jump</b> as the white ring closes on it.<br><br>You hit the ball automatically at the top of your jump.${career.pos==='MB'?'<br><br>Middles get fast, quick sets. Be ready!':''}`,
+  coach:k=>`Run to the green ring, press ${k.act} to jump as the rings meet`,
+  start(){TUT.forceHitter={0:career.pos};tutPass(0);}},
+ aim:{title:'Aiming your spike',need:1,
+  body:k=>`Now aim it. <b>While you're in the air</b>, hold <b>${k.aim}</b> to spike to the left or right side of the court.<br><br>Aim away from the defenders to score!`,
+  coach:k=>`Jump, then hold ${k.aim} while in the air`,
+  start(){TUT.forceHitter={0:career.pos};tutPass(0);}},
+ tip:{title:'Tipping',need:1,
+  body:k=>`Big blockers in your way? Tip it!<br><br>Hold <b>${k.tip}</b> when you hit to softly tip the ball over the block into the empty court.`,
+  coach:k=>`Jump and hold ${k.tip} as you hit`,
+  start(){TUT.forceHitter={0:career.pos};tutPass(0);}},
+ set:{title:'Setting',need:3,
+  body:k=>`You're the setter: your teammates pass the ball to you.<br><br>1. Get under the ball (the <b class="win">green ring</b>).<br>2. Press <b>${k.set}</b> as the rings meet:<br>&nbsp;&nbsp;<b>1</b> = left (outside hitter)<br>&nbsp;&nbsp;<b>2</b> = middle (quick set)<br>&nbsp;&nbsp;<b>3</b> = right<br><br>${touchMode?'':'<b>SPACE</b> picks a hitter for you. '}Let's set all three.`,
+  coach:k=>`Get under the ball. Set ${['LEFT (1)','MIDDLE (2)','RIGHT (3)'][TUT.got]} as the rings meet`,
+  start(){tutPass(0);}},
+ block:{title:'Blocking',need:career=>career.pos==='MB'?2:1,
+  body:k=>`When the other team sets their hitter, a <b class="loss">red mark</b> appears on the net where they'll hit.<br><br>1. Slide to the red mark with ${k.move}.<br>2. Press <b>${k.act}</b> to jump <b>just as their hitter jumps</b>.<br><br>Get your hands up in front of them to stuff the ball!`,
+  coach:k=>`Slide to the red mark, jump with ${k.act} when their hitter jumps`,
+  start(){const u=userEnt();let best='OH',bd=99;for(const r of FRONT){const d=Math.abs(mir(1,HIT_SPOT[r])[0]-u.x);if(d<bd){bd=d;best=r;}}TUT.forceHitter={1:best};tutPass(1);}},
+ serve:{title:'Serving',need:2,
+  body:k=>`Every point starts with a serve.<br><br>1. Slide along the back line with <b>${k.aim}</b> to aim.<br>2. The needle on the power bar swings back and forth. Press <b>${k.act}</b> while it's in the <b class="win">GREEN</b> part.<br><br>Red on the left = too soft (net). Red on the right = too hard (out).`,
+  coach:k=>`Press ${k.act} when the needle is in the GREEN`,
+  start(){tutBase(0,true);}}
+};
+const TUT_PLAN={OH:['move','pass','hit','aim','tip','block','serve'],MB:['move','hit','aim','block','serve'],S:['move','set','serve']};
+function tutBase(side,userServe){beginRally(side,!!userServe);}
+function tutPass(side){
+ beginRally(side,false);const s=R.server,b=mir(side,BASE[s.role]);s.x=s.tx=b[0];s.y=s.ty=b[1];
+ const L=ent(side,'L'),sp=mir(side,SET_SPOT),setter=ent(side,'S');
+ R.phase='live';L.pose='pass';L.poseT=0.5;
+ launch({sx:L.x,sy:L.y,sh:0.8,tx:sp[0],ty:sp[1],th:2.5,T:1.8,apex:2.6,kind:'pass',side,rec:setter,meta:{q:0.95}});
+ R.touch={side,n:1};
+ for(const r of FRONT){const h=ent(side,r);if(h===setter||h.isUser)continue;const hp=mir(side,HIT_SPOT[r]);h.tx=hp[0]*1.05;h.ty=hp[1]+(side?1:-1)*2.6;}
+}
+function startTutorial(){
+ if(!career)return;ensureRole(career);
+ const plan=TUT_PLAN[career.pos];
+ TUT={plan,i:0,got:0,L:null,resolved:false,pend:null};
+ const tr=teamRatingFor(true);
+ G={mode:'tutorial',jv:false,opp:{name:'Practice Squad',short:'Practice',abbr:'PRC',color:'#475569',alt:'#e2e8f0',rating:tr-15},oppRating:tr-15,teamRating:tr,pts:[0,0],sets:[0,0],setNo:1,setScores:[],serving:0,setPlayed:0,played:0,total:0,stats:blankStats(),ourServes:0,over:false};
+ setCourtColors(career.team.color,'PRACTICE');buildTeams();
+ inGame=true;paused=false;showScreen(null);$('hud').classList.add('show');crowdStart();
+ $('abA').textContent=abbr(career.team);$('abA').style.background=career.team.color;$('abA').style.color=career.team.alt;
+ $('abB').textContent='PRC';$('abB').style.background='#475569';$('abB').style.color='#e2e8f0';
+ tutIntro();
+}
+function tutNeed(L){return typeof L.need==='function'?L.need(career):L.need;}
+function tutIntro(){
+ clearRally();$('coach').classList.remove('on');
+ const id=TUT.plan[TUT.i],L=Object.assign({id},TUT_LESSONS[id]);TUT.L=L;TUT.got=0;
+ updateScoreboard();
+ $('drv').innerHTML=`<div class="card" style="max-width:440px;text-align:left"><h3 style="text-align:center">🎓 Tutorial · Lesson ${TUT.i+1} of ${TUT.plan.length}</h3><div class="big gold" style="font-size:28px;margin:6px 0 12px;text-align:center">${L.title.toUpperCase()}</div><div class="dl" style="font-weight:600;line-height:1.5">${L.body(tk())}</div>
+ <div style="text-align:center;margin-top:12px"><button class="btn green" onclick="$('drv').classList.remove('show');tutRun()">Try It</button><br><button class="btn alt small" onclick="tutNext()">Skip this lesson</button></div></div>`;
+ $('drv').classList.add('show');
+}
+function tutRun(){
+ TUT.resolved=false;TUT.pend=null;TUT.serveAtUser=false;TUT.forceHitter=null;TUT.ring=null;
+ TUT.L.start();
+ $('coach').textContent=TUT.L.coach(tk());$('coach').classList.add('on');
+}
+function tutResolve(ok,msg,delay){if(!TUT||TUT.resolved)return;TUT.resolved=true;TUT.pend={t:delay==null?1.4:delay,ok,msg};}
+function tutTick(dt){if(!TUT||!TUT.pend)return;TUT.pend.t-=dt;if(TUT.pend.t<=0){const p=TUT.pend;TUT.pend=null;tutFeedback(p.ok,p.msg);}}
+function tutFeedback(ok,msg){
+ if(R)R.phase='over';hideBanner();$('coach').classList.remove('on');
+ const need=tutNeed(TUT.L);if(ok)TUT.got++;
+ const done=ok&&TUT.got>=need;
+ if(ok)sfx.cheer();
+ $('drv').innerHTML=`<div class="card"><h3>${TUT.L.title}${need>1?` · ${Math.min(TUT.got,need)}/${need}`:''}</h3><div class="big ${ok?'win':'loss'}" style="font-size:30px;margin:6px 0">${ok?(done?'LESSON DONE!':'NICE!'):'TRY AGAIN'}</div><div class="dl">${msg}</div>
+ ${done?`<button class="btn green" onclick="tutNext()">${TUT.i+1>=TUT.plan.length?'Finish Tutorial':'Next Lesson'}</button>`:`<button class="btn green" onclick="$('drv').classList.remove('show');tutRun()">${ok?'Again':'Try Again'}</button><br><button class="btn alt small" onclick="tutNext()">Skip this lesson</button>`}</div>`;
+ $('drv').classList.add('show');
+}
+function tutNext(){TUT.i++;$('drv').classList.remove('show');if(TUT.i>=TUT.plan.length)return tutFinish();tutIntro();}
+function tutFinish(){
+ clearRally();$('coach').classList.remove('on');
+ const first=!career.tutDone;career.tutDone=true;if(first)career.sp+=1;save();
+ const k=tk();
+ $('drv').innerHTML=`<div class="card" style="max-width:440px"><div class="big gold" style="font-size:30px;margin:6px 0">🎓 TUTORIAL COMPLETE</div>
+ <div class="dl" style="text-align:left;line-height:1.55;font-weight:600">In real matches:<br>• Everything is full speed, no slow motion.<br>• The panel in the corner always tells you what to do.${career.pos!=='S'?`<br>• Press <b>${k.call}</b> to call for the set when your team is passing.`:''}<br>• Only your rallies are played. The other points are simulated.<br>• You can replay this tutorial from the hub anytime.</div>
+ ${first?'<div class="tag" style="margin:8px 0">+1 skill point for finishing</div><br>':''}<button class="btn green" onclick="tutExit()">Back to the Hub</button></div>`;
+ $('drv').classList.add('show');
+}
+function tutExit(){inGame=false;crowdStop();clearRally();TUT=null;$('coach').classList.remove('on');$('drv').classList.remove('show');$('pause').classList.remove('show');paused=false;$('hud').classList.remove('show');showHub();}
+function tutEv(name,d){
+ if(!G||G.mode!=='tutorial'||!TUT||TUT.resolved)return;
+ const id=TUT.L.id,k=tk();
+ if(name==='end'){return;}
+ if(id==='pass'){
+  if(name==='pass')return d.pressed&&d.q>=0.12?tutResolve(true,d.q>=0.75?'Perfect pass right to your setter!':'Good pass! Your setter can work with that.'):tutResolve(false,d.pressed?'That pass went wild. Press right when the white ring touches the green one.':`You didn't press ${k.act}. Press it as the white ring closes.`);
+  if(name==='miss')return tutResolve(false,'You missed it. Get inside the green ring before the ball arrives.');
+ }
+ if(id==='hit'||id==='aim'||id==='tip'){
+  if(name==='hit'){
+   if(id==='aim'&&Math.abs(d.aim)<0.5)return tutResolve(false,`You hit it, but you didn't aim. Hold ${k.aim} while you're in the air.`);
+   if(id==='tip'&&!d.tip)return tutResolve(false,`That was a full swing. Hold ${k.tip} as you hit to tip it.`);
+   if(id==='aim'&&d.tip)return tutResolve(false,'That was a tip. Swing hard and aim it this time.');
+   return tutResolve(true,id==='tip'?'Soft touch! Tips are great when the block is up.':id==='aim'?`Aimed spike to the ${d.aim<0?'left':'right'}!`:d.g>=1?'Perfect timing! Huge swing!':d.g>=0.78?'Great swing! Nice timing.':'You got a swing on it! Jump closer to when the rings meet for more power.',1.5);
+  }
+  if(name==='freeball')return tutResolve(false,`You didn't jump in time, so you just bumped it over. Press ${k.act} as the white ring closes.`);
+  if(name==='hitmiss')return tutResolve(false,'You weren\'t at the green ring. Run there as soon as the set goes up.');
+ }
+ if(id==='set'){
+  if(name==='set'){
+   const want=['OH','MB','RS'][TUT.got],nm={OH:'LEFT (1)',MB:'MIDDLE (2)',RS:'RIGHT (3)'};
+   if(!d.pressed)return tutResolve(false,`You didn't press anything. Press ${touchMode?'a SET button':'1, 2 or 3'} as the rings meet.`);
+   if(d.role!==want)return tutResolve(false,`You set ${nm[d.role]}. This time set ${nm[want]}.`);
+   return tutResolve(true,`Great set to the ${want==='OH'?'left':want==='MB'?'middle':'right'}!`,1.6);
+  }
+  if(name==='setmiss')return tutResolve(false,'You didn\'t get under the ball. Run to the green ring first.');
+ }
+ if(id==='block'&&name==='block'){
+  if(d.inBlock)return tutResolve(true,d.stuff?'STUFF BLOCK! You sent it straight back down.':'Great block! Your hands were up right in front of the hitter.',1.5);
+  if(d.jumped)return tutResolve(false,d.near?'Right spot, but your timing was off. Jump just as their hitter jumps.':'You jumped, but not in front of the hitter. Slide to the red mark first.');
+  return tutResolve(false,`Jump with ${k.act} when their hitter jumps!`);
+ }
+ if(id==='serve'&&name==='serve'){
+  if(d.fault)return tutResolve(false,d.fault==='net'?'Too soft, it hit the net. Wait for the needle to reach the green.':'Too hard, it flew long. Press a bit earlier, in the green.',1.3);
+  return tutResolve(true,'Good serve!',1.6);
+ }
+}
+function tutMoveCheck(){
+ const u=userEnt();if(!TUT.ring)return;
+ if(dist2(u,TUT.ring[0],TUT.ring[1])<0.75){sfx.set();burst(TUT.ring[0],0.3,TUT.ring[1],{n:14,color:['#5cf08a','#fff'],speed:2.5,life:0.5,size:0.35,g:4});
+  TUT.ring=TUT.rings.shift()||null;if(!TUT.ring)tutResolve(true,'You can move! Now let\'s play some volleyball.',0.6);}
+}
 /* ================= BOOT ================= */
 try{
  initThree();
