@@ -1271,6 +1271,38 @@ function isOut(x,y){return Math.abs(x)>CW+0.08||Math.abs(y)>CL+0.08;}
 function uq(grade,a){return clamp(grade*(0.55+a/200)+rand(-0.08,0.08),0.05,1);}
 function aiQ(side){return clamp(rand(0.35,1)*(0.7+skillOf(side)/300),0.12,1);}
 
+/* ---- AI brains ---- */
+function assignSpots(side,players,spots){
+ // greedy: each spot goes to the closest free AI player
+ const free=players.filter(e=>!e.isUser);
+ for(const sp of spots){if(!free.length)break;const [x,y]=mir(side,sp);let bi=0,bd=1e9;free.forEach((e,i)=>{const d=dist2(e,x,y);if(d<bd){bd=d;bi=i;}});const e=free.splice(bi,1)[0];e.tx=clamp(x,-4.6,4.6);e.ty=y;}
+}
+function receiveFormation(side){
+ // W serve-receive: passers deep, middle and setter tucked near the net
+ const spot={OH:[-2.9,-5.4],L:[-0.2,-6.3],DS:[2.6,-5.9],MB:[0,-1.5],RS:[3.1,-3.4],S:[2.2,-4.6]};
+ for(const e of sideEnts(side)){if(e.isUser)continue;const p=mir(side,spot[e.role]);e.tx=p[0];e.ty=p[1];}
+}
+function defenseFormation(side,hx,blockers){
+ // perimeter defense that reads the hitter (hx in this side's own frame, + = right)
+ const others=sideEnts(side).filter(e=>!blockers.includes(e)&&e.h<0.2);
+ const s=Math.sign(hx)||1;
+ const spots=[[hx*0.85,-7.2],[-hx*0.75,-6.3],[-s*0.6,-8.1],[-s*3.0,-3.1],[hx*0.35,-2.6]];
+ assignSpots(side,others,spots);
+}
+function coverFormation(side,H,tx){
+ // teammates crouch around the hitter to cover blocked balls
+ const hx=side?-tx:tx;
+ const others=sideEnts(side).filter(e=>e!==H&&e.role!=='S');
+ assignSpots(side,others,[[hx-1.1,-2.6],[hx+1.1,-2.6],[hx*0.5,-4.6],[0,-7]]);
+}
+function reachTime(e,x,y){const d=Math.max(0,dist2(e,x,y)-1.2);return 0.18+d/6.8;}
+function smartTarget(H,d,tipped){
+ // pick the most open spot on the other side; smarter teams look harder
+ const sg=d?1:-1,defs=sideEnts(d).filter(e=>e.h<0.2),k=2+Math.round(clamp((skillOf(H.side)-40)/12,0,5));
+ let best=null,bs=-1e9;
+ for(let i=0;i<k;i++){const x=rand(-4.1,4.1),y=sg*(tipped?rand(1.1,3):rand(3.4,8.6));let m=1e9;for(const e of defs)m=Math.min(m,reachTime(e,x,y));if(m>bs){bs=m;best=[x,y];}}
+ return best;
+}
 /* ---- serve ---- */
 function doServe(server,power,aimX){
  const s=server.side,d=1-s,sg=d?1:-1;sfx.serve();server.pose='spike';server.poseT=0.4;server.vh=4.2;
@@ -1279,7 +1311,7 @@ function doServe(server,power,aimX){
   if(power<0.2)fault='net';else if(power>0.93)fault='long';
   a=clamp((1-Math.abs(power-0.74)*2.4)*(0.45+attr('srv')/160),0.05,1);
   if(!fault&&Math.random()<clamp(0.05-attr('srv')*0.0004,0.005,0.05))fault=Math.random()<.5?'net':'long';
- }else{a=clamp(rand(0.25,0.85)*(0.6+skillOf(s)/220),0.1,0.95);if(Math.random()<clamp(0.1-(skillOf(s)-55)*0.002,0.03,0.12))fault=Math.random()<.5?'net':'long';}
+ }else{a=clamp(rand(0.25,0.85)*(0.6+skillOf(s)/220),0.1,0.95);if(Math.random()<clamp(0.075-(skillOf(s)-55)*0.002,0.02,0.09))fault=Math.random()<.5?'net':'long';}
  let tx=clamp((user?aimX*3.7:rand(-3.6,3.6))+rand(-0.5,0.5),-4.4,4.4),depth=user?3+power*5.6:rand(3,8.4);
  if(!user&&G.mode==='tutorial'&&TUT&&TUT.serveAtUser){const u=userEnt();fault=null;a=0.12;tx=clamp(u.x+rand(-0.7,0.7),-4,4);depth=clamp(-u.y+rand(-0.7,0.7),2.5,8.5);}
  if(user)tutEv('serve',{fault});
@@ -1292,6 +1324,7 @@ function doServe(server,power,aimX){
  launch({sx,sy,sh:2.8,tx,ty,th:0.8,T:1.5-a*0.35,apex:0.5,clear:2.75+(1-a)*0.6,kind:'serve',side:d,rec,meta:{q:a,server,attacker:server}});
  if(rec&&!rec.isUser&&out&&Math.random()<0.88){rec.tx=rec.x;rec.ty=rec.y;}
  R.phase='live';R.touch={side:d,n:0};
+ receiveFormation(d);if(rec&&!rec.isUser&&!(out&&Math.random()<0.88)){rec.tx=clamp(tx,-6,6);rec.ty=ty;}
  server.tx=mir(s,BASE[server.role])[0];server.ty=mir(s,BASE[server.role])[1];
 }
 /* ---- ball reaches a player's side (serve / attack / tip / free ball) ---- */
@@ -1314,8 +1347,8 @@ function incoming(B){
  }
  if(rec){
   if(out&&(B.meta.leave!==false))return pointOut(B,side);
-  const ok=isServe?Math.random()<clamp(0.92-B.meta.q*0.22+(skillOf(side)-60)*0.003,0.62,0.98):!!B.meta.dig;
-  if(ok){const q=isServe?clamp(aiQ(side)-B.meta.q*0.35,0.05,1):clamp(aiQ(side)*0.8,0.13,0.9);return firstTouch(side,rec,q,!isServe);}
+  const ok=isServe?Math.random()<clamp(0.97-B.meta.q*0.12+(skillOf(side)-60)*0.002,0.85,0.99):!!B.meta.dig;
+  if(ok){const q=isServe?clamp(aiQ(side)-B.meta.q*0.2,0.08,1):clamp(aiQ(side)*0.8,0.13,0.9);return firstTouch(side,rec,q,!isServe);}
  }
  if(out)return pointOut(B,side);
  if(isServe){if(atk&&atk.isUser){G.stats.ace++;R.log.good=true;}return rallyEnd(from,'ACE!',from===0?'Nobody touched it':'Untouched serve',from===0?'#5cf08a':'#ff6b6b');}
@@ -1352,7 +1385,8 @@ function firstTouch(side,e,q,isDig){
  launch({sx:bx,sy:by,sh:0.8,tx,ty,th:2.5,T:isDig?1.4:1.25,apex:isDig?2.6:2.1,kind:'pass',side,rec:setter,meta:{q}});
  R.touch={side,n:1};R.called=false;R.lastSet=null;
  for(const r of FRONT){const h=ent(side,r);if(h===setter||h.isUser||h===e)continue;const hp=mir(side,HIT_SPOT[r]);h.tx=hp[0]*1.05;h.ty=hp[1]+(side?1:-1)*2.6;}
- for(const r of ['L','DS']){const h=ent(side,r);if(h!==e){const p=mir(side,BASE[r]);h.tx=p[0];h.ty=p[1];}}
+ for(const r of ['L','DS']){const h=ent(side,r);if(h!==e&&!h.isUser){const p=mir(side,BASE[r]);h.tx=p[0];h.ty=p[1];}}
+ for(const r of ['L','DS','OH','RS','MB','S']){const h=ent(1-side,r);if(!h.isUser&&!FRONT.includes(r)){const p=mir(1-side,BASE[r]);h.tx=p[0];h.ty=p[1];}}
  for(const r of FRONT){const b=ent(1-side,r);if(!b.isUser){const p=mir(1-side,BASE[r]);b.tx=p[0];b.ty=(1-side)?0.9:-0.9;}}
 }
 /* ---- 2nd touch: set ---- */
@@ -1362,7 +1396,12 @@ function pickHitter(side,q,setter){
  const u=ENTS.find(e=>e.isUser);
  if(side===0&&avail.includes(u.role)&&u.role!=='S'){const p=R.called?0.85:G.mode==='moments'?0.72:(u.role==='OH'?0.5:0.48);if(Math.random()<p)return u.role;}
  const pool=avail.filter(r=>!(side===0&&r===u.role));if(!pool.length)return avail[0];
- const w={OH:0.45,RS:0.32,MB:0.3};let t=pool.reduce((a,r)=>a+w[r],0)*Math.random();for(const r of pool){t-=w[r];if(t<=0)return r;}return pool[0];
+ const d=1-side,last=R.lastHitRole&&R.lastHitRole[side];
+ let best=pool[0],bs=-1e9;
+ for(const r of pool){const hx=mir(side,HIT_SPOT[r])[0];let blk=0;for(const b of FRONT.map(x=>ent(d,x)))if(Math.abs(b.x-hx)<1.6)blk++;
+  const sc=({OH:0.5,RS:0.35,MB:0.3})[r]-blk*0.35+(r===last?-0.25:0)+(r==='MB'&&q<0.5?-0.4:0)+rand(0,0.45)*(1.2-skillOf(side)/120);
+  if(sc>bs){bs=sc;best=r;}}
+ return best;
 }
 function setContact(B){
  const setter=B.rec,side=B.side;
@@ -1390,8 +1429,13 @@ function doSet(side,setter,role,sq){
  R.lastSet={setter};R.touch={side,n:2};R.userJump=null;R.userBlock=null;
  if(!H.isUser){H.tx=tx;H.ty=ty;H.jumpAt=R.t+T-0.42;}
  const d=1-side,u=ENTS.find(e=>e.isUser);
- const cands=FRONT.map(r=>ent(d,r)).filter(e=>!e.isUser).sort((a,b)=>Math.abs(a.x-tx)-Math.abs(b.x-tx)).slice(0,2);
- cands.forEach((b,i)=>{b.tx=clamp(tx+(i?Math.sign(b.x-tx||1)*0.65:0),-4.4,4.4);b.ty=d?0.5:-0.5;b.jumpAt=R.t+T-0.38-rand(0,0.08)+(Math.random()<0.25?rand(-0.2,0.2):0);});
+ (R.lastHitRole=R.lastHitRole||{})[side]=role;
+ const nb=quick?1:2,cands=FRONT.map(r=>ent(d,r)).filter(e=>!e.isUser).sort((a,b)=>Math.abs(a.x-tx)-Math.abs(b.x-tx)).slice(0,nb);
+ const miss=clamp(0.3-(skillOf(d)-50)*0.006,0.06,0.3);
+ cands.forEach((b,i)=>{b.tx=clamp(tx+(i?Math.sign(b.x-tx||1)*0.6:0),-4.4,4.4);b.ty=d?0.5:-0.5;b.jumpAt=R.t+T-0.38+(Math.random()<miss?rand(-0.2,0.2):rand(-0.05,0.05));});
+ const ub=u.side===d&&FRONT.includes(u.role)&&Math.abs(u.x-tx)<2.2?[u]:[];
+ defenseFormation(d,d?-tx:tx,cands.concat(ub));
+ coverFormation(side,H,tx);
  if(u.side===d&&FRONT.includes(u.role)){blockRing.position.set(tx,0.04,-(d?0.5:-0.5));blockRing.visible=true;}
 }
 /* ---- 3rd touch: attack ---- */
@@ -1422,7 +1466,7 @@ function resolveAttack(H,p,aim,tip,B){
  const a=H.side,d=1-a,sg=d?1:-1;H.pose='spike';H.poseT=0.45;sfx.spike();
  const atkR=H.isUser?(attr('spk')*0.6+skillOf(a)*0.4):skillOf(a),defR=skillOf(d);
  if(H.isUser){G.stats.att++;tutEv('hit',{p,aim,tip,g:R.userJump?R.userJump.grade:0.5});}
- let eP=clamp(0.05+(1-p)*0.14-(tip?0.03:0)+(H.isUser&&Math.abs(aim)>0.85&&!tip?0.06:0),0.02,0.3);
+ let eP=clamp((H.isUser?0.05:0.035)+(1-p)*(H.isUser?0.14:0.09)-(tip?0.03:0)+(H.isUser&&Math.abs(aim)>0.85&&!tip?0.06:0),0.02,0.3);
  if(G.mode==='tutorial')eP=H.isUser?eP*0.5:0;
  if(Math.random()<eP){
   if(H.isUser){G.stats.ae++;R.log.err=true;}
@@ -1433,7 +1477,7 @@ function resolveAttack(H,p,aim,tip,B){
  }
  const blockers=sideEnts(d).filter(e=>e.h>0.28&&Math.abs(e.x-B.tx)<1.3&&Math.abs(e.y)<1.3);
  let stuff=0;
- for(const b of blockers){let c=b.isUser?0.12+attr('blk')*0.0035*(R.userBlock?R.userBlock.grade:0.6):0.1+(defR-atkR)*0.004;c=clamp(c,0.03,0.5);stuff=1-(1-stuff)*(1-c);}
+ for(const b of blockers){let c=b.isUser?0.12+attr('blk')*0.0035*(R.userBlock?R.userBlock.grade:0.6):0.045+(defR-atkR)*0.003;c=clamp(c,0.02,b.isUser?0.5:0.28);stuff=1-(1-stuff)*(1-c);}
  stuff*=(tip?0.35:1)*(1.15-p*0.3);
  const stuffed=Math.random()<stuff;
  if(!H.isUser&&G.mode==='tutorial'){const u=userEnt();tutEv('block',{inBlock:blockers.includes(u),stuff:stuffed&&blockers.includes(u),jumped:!!R.userBlock,near:Math.abs(u.x-B.tx)<1.3});}
@@ -1447,16 +1491,15 @@ function resolveAttack(H,p,aim,tip,B){
  }
  const touched=blockers.length>0&&Math.random()<0.35;
  let tx,ty;
- if(tip){tx=clamp(H.x+rand(-1.6,1.6),-4.2,4.2);ty=sg*rand(1,2.7);}
- else{tx=(aim&&Math.abs(aim)>0.15?aim*4.0:rand(-3.6,3.6))+rand(-0.5,0.5);ty=sg*rand(3.6,8.6);if(!H.isUser)tx=clamp(tx,-4.3,4.3);}
+ if(H.isUser){if(tip){tx=clamp(H.x+rand(-1.6,1.6),-4.2,4.2);ty=sg*rand(1,2.7);}else{tx=(aim&&Math.abs(aim)>0.15?aim*4.0:rand(-3.6,3.6))+rand(-0.5,0.5);ty=sg*rand(3.6,8.6);}}
+ else{const st=smartTarget(H,d,tip);tx=clamp(st[0]+rand(-0.4,0.4),-4.3,4.3);ty=st[1];}
  if(touched){tx+=rand(-0.8,0.8);ty+=sg*rand(0,0.8);}
- const rec=nearestOn(d,tx,ty,e=>e.h<0.2);
- const dRec=rec?dist2(rec,tx,ty):9;
- const dig=Math.random()<clamp(0.5+(defR-atkR)*0.008-p*0.38+(tip?0.18:0)+(touched?0.22:0)-Math.max(0,dRec-2)*0.07,0.06,0.85);
  const T=tip?1.0:0.62+(1-p)*0.3;
+ let rec=null,rt=1e9;for(const e of sideEnts(d)){if(e.h>0.2)continue;const t=reachTime(e,tx,ty);if(t<rt){rt=t;rec=e;}}
+ const dRec=rec?dist2(rec,tx,ty):9,reach=clamp(1-(rt-T)*2.2,0,1);
+ const dig=Math.random()<clamp(0.66+(defR-atkR)*0.008-p*0.32+(tip?0.12:0)+(touched?0.2:0),0.12,0.9)*reach;
  launch({sx:B.tx,sy:B.ty,sh:3.0,tx,ty,th:0.75,T,apex:tip?1.0:0,clear:tip?2.8:0,kind:tip?'tip':'attack',side:d,rec,meta:{power:p,attacker:H,dig,tip}});
- if(rec&&!rec.isUser&&!dig&&dRec>1.2){rec.tx=rec.x+(tx-rec.x)*0.5;rec.ty=rec.y+(ty-rec.y)*0.5;}
- if(rec&&!rec.isUser&&dig){rec.dive=dRec>1.6?0.6:0;}
+ if(rec&&!rec.isUser){rec.tx=clamp(tx,-6,6);rec.ty=ty;if(dRec>1.5)rec.diveAt=R.t+Math.max(0,T-0.45);}
  R.touch={side:d,n:0};
  if(touched&&H.isUser===false&&blockers.some(b=>b.isUser))flash('TOUCH!');
 }
@@ -1549,6 +1592,7 @@ function moveEnt(e,dt){
   const sp=(e.dive>0?7.5:5.4)*(0.85+skillOf(e.side)/400);
   let vx=0,vy=0;if(d>0.08){const s=Math.min(sp,d*6);vx=dx/d*s;vy=dy/d*s;}
   const a=26*dt;let ex=vx-e.vx,ey=vy-e.vy;const m=Math.hypot(ex,ey);if(m>a){ex*=a/m;ey*=a/m;}e.vx+=ex;e.vy+=ey;
+ if(e.diveAt!=null&&R.t>=e.diveAt){e.diveAt=null;e.dive=0.7;}
   if(e.jumpAt!=null&&R.t>=e.jumpAt){e.jumpAt=null;if(e.h<=0.01)e.vh=4.5+skillOf(e.side)*0.006;}
  }
  if(e.h>0||e.vh>0){e.vh-=11*dt;e.h+=e.vh*dt;if(e.h<=0){e.h=0;e.vh=0;}if(e.h>0){e.vx*=0.96;e.vy*=0.96;}}
@@ -1572,6 +1616,7 @@ function stepRally(dt){
  if(R.phase==='pre'){R.preT-=dt;if(R.preT<=0)doServe(R.server);}
  if(R.phase==='serve')R.meterT+=dt;
  for(const e of ENTS)moveEnt(e,dt);
+ for(let i=0;i<ENTS.length;i++)for(let j=i+1;j<ENTS.length;j++){const a=ENTS[i],b=ENTS[j];if(a.side!==b.side)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>0.001&&d<0.75){const k=(0.75-d)/d*0.5;const wa=a.isUser?0:b.isUser?1:0.5,wb=1-wa;a.x-=dx*k*wa*2;a.y-=dy*k*wa*2;b.x+=dx*k*wb*2;b.y+=dy*k*wb*2;}}
  const B=R.ball;
  if(B.state==='air'){B.t+=dt;if(B.t>=B.T){B.t=B.T;const b=B;B.state='done';arrive(b);if(R&&R.ball===b&&b.state==='done')b.state='rest';}}
  if(R.phase==='dead'){R.deadT-=dt;if(R.deadT<=0&&R.ball.state!=='air'){R.phase='over';afterRally();}}
