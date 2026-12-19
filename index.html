@@ -164,6 +164,25 @@ body:not(.touch) #meter{bottom:calc(60px + env(safe-area-inset-bottom))}
 #coach.on{display:block}
 @media (max-width:600px){body.touch #coach{top:auto;bottom:calc(205px + env(safe-area-inset-bottom));font-size:13px}}
 @media (max-width:600px){body.touch #ctl{left:10px;top:calc(62px + env(safe-area-inset-top));width:calc(100% - 20px);max-width:330px}}
+/* ===== per-game theme ===== */
+html,body{background:#05222b;font-family:'Trebuchet MS','Verdana',system-ui,sans-serif}
+.screen{background:linear-gradient(170deg,rgba(4,40,52,.86),rgba(40,16,64,.9))}
+.logo{font-style:normal;transform:skewX(-8deg);letter-spacing:3px;background:linear-gradient(90deg,#ff6b81,#ffd166 50%,#2ee6d6);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 4px 0 #0b3b47)}
+.btn{border-radius:999px;background:linear-gradient(90deg,#ff6b81,#ff9f43);color:#fff;box-shadow:0 4px 0 #a3324a,0 8px 18px rgba(255,107,129,.25);letter-spacing:2px}
+.btn:active{box-shadow:0 1px 0 #a3324a}
+.btn.green{background:linear-gradient(90deg,#2ee6d6,#3b82f6);color:#04202a;box-shadow:0 4px 0 #0c5d73,0 8px 18px rgba(46,230,214,.25)}
+.btn.alt{background:rgba(255,255,255,.1);border:2px solid rgba(46,230,214,.5);box-shadow:none}
+.btn.red{border-radius:999px}
+.card{border-radius:22px;background:rgba(255,255,255,.08);border:1px solid rgba(46,230,214,.25);border-left:5px solid #2ee6d6;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+h2{font-style:normal;text-transform:uppercase;letter-spacing:3px;color:#ffd166;transform:skewX(-6deg)}
+h3{color:#2ee6d6;opacity:1}
+.ovr{border-radius:50%;width:64px;height:64px;display:grid;place-content:center;padding:0;border-color:#2ee6d6;background:rgba(46,230,214,.12)}
+.ovr b{color:#2ee6d6;font-size:26px}
+.bar{border-radius:999px}.bar i{background:linear-gradient(90deg,#2ee6d6,#ffd166,#ff6b81)}
+.jn{border-radius:50%}
+.opt{border-radius:18px}.opt.sel{border-color:#2ee6d6;background:rgba(46,230,214,.14)}
+.tag{border-radius:999px;border-color:#2ee6d6;color:#2ee6d6;background:rgba(46,230,214,.1)}
+.big{font-style:normal}
 </style>
 
 </head>
@@ -248,18 +267,30 @@ const HS_TEAMS=[
  {name:'Pinecrest Panthers',short:'Panthers',abbr:'PIN',color:'#065f46',alt:'#a3e635'}
 ];
 const COLLEGES=[
- {name:'Crimson Tech Titans',short:'Titans',abbr:'CTT',color:'#9f1239',alt:'#f5f5f5',tier:5},
- {name:'Lakeshore State Lions',short:'Lions',abbr:'LSU',color:'#1d4ed8',alt:'#f8fafc',tier:5},
- {name:'Pacific Coast Waves',short:'Waves',abbr:'PCW',color:'#0e7490',alt:'#fde047',tier:5},
- {name:'Mountain State Rams',short:'Rams',abbr:'MSR',color:'#14532d',alt:'#facc15',tier:4},
- {name:'Riverside U Hawks',short:'Hawks',abbr:'RUH',color:'#7c2d12',alt:'#fed7aa',tier:4},
- {name:'Delta State Herons',short:'Herons',abbr:'DSH',color:'#4c1d95',alt:'#e9d5ff',tier:4},
- {name:'Prairie A&M Bison',short:'Bison',abbr:'PAM',color:'#78350f',alt:'#fef3c7',tier:3},
- {name:'Northern Pines Wolves',short:'Wolves',abbr:'NPW',color:'#334155',alt:'#cbd5e1',tier:3},
- {name:'Desert Valley Scorpions',short:'Scorpions',abbr:'DVS',color:'#c2410c',alt:'#1c1917',tier:3},
- {name:'Harbor College Mariners',short:'Mariners',abbr:'HCM',color:'#1e40af',alt:'#e2e8f0',tier:2},
- {name:'Copper Ridge Miners',short:'Miners',abbr:'CRM',color:'#9a3412',alt:'#fafaf9',tier:2},
- {name:'Bluegrass Tech Colts',short:'Colts',abbr:'BTC',color:'#2563eb',alt:'#ffffff',tier:2}
+ {name:'Sunset Coast University Breakers',short:'Breakers',abbr:'SCU',color:'#9f1239',alt:'#f5f5f5',tier:5,vibe:'Beach-and-indoor dynasty, practice on the sand at sunrise'},
+ {name:'Heartland State Harvesters',short:'Harvesters',abbr:'HSH',color:'#1d4ed8',alt:'#f8fafc',tier:5,vibe:'Volleyball-crazy farm town, 9,000 fans every match'},
+ {name:'Golden Bay University Pelicans',short:'Pelicans',abbr:'GBU',color:'#0e7490',alt:'#fde047',tier:5,vibe:'Ten national titles and a gym on the water'},
+ {name:'Lone Star Tech Thunder',short:'Thunder',abbr:'LST',color:'#14532d',alt:'#facc15',tier:5,vibe:'Huge arena, loud band, Friday-night matches'},
+ {name:'Cascade University Ospreys',short:'Ospreys',abbr:'CUO',color:'#7c2d12',alt:'#fed7aa',tier:5,vibe:'Rainy mountain campus, best setters in the country'},
+ {name:'Bluewater A&M Marlins',short:'Marlins',abbr:'BAM',color:'#4c1d95',alt:'#e9d5ff',tier:5,vibe:'Island-style campus with a famous student section'},
+ {name:'Maple Valley State Monarchs',short:'Monarchs',abbr:'MVS',color:'#78350f',alt:'#fef3c7',tier:4,vibe:'Quiet college town, film-obsessed coaches'},
+ {name:'Riverbend Institute Kestrels',short:'Kestrels',abbr:'RIK',color:'#334155',alt:'#cbd5e1',tier:4,vibe:'Engineering school that wins with smart volleyball'},
+ {name:'Crescent City Cyclones',short:'Cyclones',abbr:'CCC',color:'#c2410c',alt:'#1c1917',tier:4,vibe:'Big-city school, matches on TV every week'},
+ {name:'Desert Sun University Vipers',short:'Vipers',abbr:'DSU',color:'#1e40af',alt:'#e2e8f0',tier:4,vibe:'Hot gym, fast tempo, nasty blockers'},
+ {name:'Northshore College Puffins',short:'Puffins',abbr:'NCP',color:'#9a3412',alt:'#fafaf9',tier:4,vibe:'Cold lake town, hottest gym in the conference'},
+ {name:'Pinecrest State Foxes',short:'Foxes',abbr:'PSF',color:'#2563eb',alt:'#ffffff',tier:4,vibe:'Rebuilding program with a famous new coach'},
+ {name:'Saint Ambrose College Herons',short:'Herons',abbr:'SAC',color:'#065f46',alt:'#a7f3d0',tier:3,vibe:'Tiny private school, tough classes, tougher defense'},
+ {name:'Clearwater Tech Gulls',short:'Gulls',abbr:'CTG',color:'#86198f',alt:'#fae8ff',tier:3,vibe:'Beach town school, sand team plays all spring'},
+ {name:'Highplains University Hawks',short:'Hawks',abbr:'HUH',color:'#b45309',alt:'#111827',tier:3,vibe:'Wide-open prairie, tall middles, short winters'},
+ {name:'Magnolia A&T Jaguars',short:'Jaguars',abbr:'MAJ',color:'#0f172a',alt:'#f59e0b',tier:3,vibe:'Proud HBCU program with a loud drumline at matches'},
+ {name:'Copperstone State Coyotes',short:'Coyotes',abbr:'CSC',color:'#be123c',alt:'#fde68a',tier:3,vibe:'Mountain mining town, scrappy back row'},
+ {name:'Valor Naval Academy Mariners',short:'Mariners',abbr:'VNA',color:'#047857',alt:'#fefce8',tier:3,vibe:'Service academy: 5am drills, no excuses'},
+ {name:'Harborview College Otters',short:'Otters',abbr:'HCO',color:'#6d28d9',alt:'#fde047',tier:2,vibe:'Small harbor school, you start day one'},
+ {name:'Ridgeline Community College Rams',short:'Rams',abbr:'RCC',color:'#0369a1',alt:'#fef9c3',tier:2,vibe:'Two-year school: prove yourself, then transfer up'},
+ {name:'Glacier Lake College Lynx',short:'Lynx',abbr:'GLC',color:'#a16207',alt:'#1c1917',tier:2,vibe:'Snowed-in campus, long bus rides, tight team'},
+ {name:'Sierra Vista University Condors',short:'Condors',abbr:'SVU',color:'#991b1b',alt:'#e5e7eb',tier:2,vibe:'Brand-new program looking for its first star'},
+ {name:'Palmetto Bay College Sand Crabs',short:'Sand Crabs',abbr:'PBC',color:'#155e75',alt:'#f0abfc',tier:2,vibe:'Beach school with more sand than gym time'},
+ {name:'Kingsford Tech Owls',short:'Owls',abbr:'KTO',color:'#3f6212',alt:'#ecfccb',tier:2,vibe:'Small tech school, everybody plays, everybody studies'}
 ];
 const TIER_R={5:80,4:74,3:68,2:62};
 const PROS=[
@@ -509,7 +540,7 @@ function startCareer(){
  newCareer(name,cr.pos,num,cr.hs);
  setCourtColors(career.team.color,career.team.short.toUpperCase());
  showInfo(`<h2>WELCOME TO THE TEAM</h2><div class="card"><div class="pl"><div class="jn" style="background:${career.team.color}">#${num}</div><div><div class="nm">${name}</div><div class="mt">${POS_INFO[career.pos][0]} · ${career.team.name}</div></div><div class="ovr"><b>${ovr()}</b><span>OVR</span></div></div></div>
- <div class="card" style="font-size:14px;line-height:1.5">You're a 14-year-old freshman with big dreams. Win matches, stack stats and earn skill points to train.<br><br>🏫 <b>High School</b> → 4 seasons, get recruited<br>🎓 <b>College</b> → chase titles, declare for the draft<br>🏟️ <b>Pro</b> → contracts, MVPs, the Rush Cup</div>
+ <div class="card" style="font-size:14px;line-height:1.5">Your family just moved to Coral Shores, a beach town where everybody plays volleyball. Your big sister Jade was a pro until her knee gave out. Now she's your coach on the sand.<br><br>🏫 <b>High School</b> → 4 seasons, get recruited<br>🎓 <b>College</b> → chase titles, declare for the draft<br>🏟️ <b>Pro</b> → contracts, MVPs, the Rush Cup</div>
  <div class="card" style="text-align:center;border-color:#ffd166"><div style="font-weight:800">New to Spike Rush?</div><div class="mt" style="margin-top:4px">A quick slow-motion tutorial teaches you every button for your position.</div></div>
  <button class="btn green" onclick="startTutorial()">🎓 Learn to Play</button><button class="btn alt small" onclick="showHub()">Skip for now</button>`);
 }
@@ -573,7 +604,7 @@ function showInfo(html){$('info').innerHTML=html;showScreen('info');}
 function toast(t,ms){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||2600);}
 
 /* ================= STORY ================= */
-const RIVAL='Kai Mercer';
+const RIVAL='Rio Castellanos';
 const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function bump(c,k,n){c.attrs[k]=clamp(c.attrs[k]+n,10,99);}
 function setOvrTo(c,target){const cur=ovr(c);if(cur<=0)return;const f=target/cur;for(const k in c.attrs)c.attrs[k]=clamp(Math.round(c.attrs[k]*f),5,99);let tries=0;while(ovr(c)!==target&&tries++<40){const dir=ovr(c)<target?1:-1;for(const k of POS_ATTRS[c.pos].slice(0,3))c.attrs[k]=clamp(c.attrs[k]+dir,5,99);}}
@@ -590,46 +621,52 @@ function setRival(c){
  placeRival();return c.rival.hs;
 }
 const STORY=[
- {id:'hs1',when:c=>c.stage==='HS'&&c.year===1&&c.week===0,speaker:'Coach Hargrove',title:'Day One',
-  text:c=>`The squeak of shoes on the gym floor. Coach Hargrove looks you up and down. "${escH(c.name)}, right? Freshmen don't play varsity in my gym. You want touches, you take them from somebody."<br><br>You start on JV, at the end of the bench. Your mom is in the bleachers anyway, holding a sign with #${c.num} on it.<br><br><b>Make the most of every rally the coach gives you.</b>`,
-  choices:[{label:'Stay late every night',res:'You hit against the wall until the janitor kicks you out.',fx:c=>{bumpTop(c,2,1);return '+1 to your top two skills';}},
-           {label:'Study film with the seniors',res:'The seniors teach you how to read a hitter before the swing.',fx:c=>{bump(c,'awr',2);return '+2 Volleyball IQ';}}]},
- {id:'hs1rival',when:c=>c.stage==='HS'&&c.year===1&&c.week===2,speaker:'Marcus, your teammate',title:'The Kid Across Town',
-  text:c=>{const t=setRival(c);return `Marcus slides his phone across the bench. A highlight video, already at 40,000 views.<br><br>"That's <span class="rv">${RIVAL}</span>. Freshman at ${t}. Everyone says he's the best ${POS_INFO[c.pos][0].toLowerCase()} in the state. Everyone says you're second."<br><br>You've never even met him. You already can't stand him. <b>You'll face him later this season.</b>`;}},
- {id:'hs2',when:c=>c.stage==='HS'&&c.year===2&&c.week===0,speaker:'Coach Hargrove',title:'Varsity',
-  text:c=>c.role>=2?`Hargrove tapes the new roster to the locker room door. Your name is on the varsity list.<br><br>He doesn't smile. "Don't make me regret it."<br><br>Somewhere across town, ${RIVAL} is already starting.`:`The varsity roster goes up. Your name isn't on it. Still JV.<br><br>Hargrove catches you staring at it. "Keep stacking good rallies. I'm watching."<br><br>Somewhere across town, ${RIVAL} is already on varsity.`},
- {id:'hs4var',when:c=>c.stage==='HS'&&c.year===4&&c.week===0&&c.seniorBump,speaker:'Coach Hargrove',title:'Senior Rule',
-  text:c=>`Hargrove has one rule he never breaks: every senior dresses for varsity.<br><br>"You're on the varsity roster this year," he says. "Starting is still up to you."<br><br><b>Win his trust in your rallies to take the starting spot.</b>`},
- {id:'hs3',when:c=>c.stage==='HS'&&c.year===3&&c.week===0,speaker:'Mom',title:'Letters',
-  text:c=>`Your mom spreads envelopes across the kitchen table. Camp invites, questionnaires, a handwritten note from a college coach.<br><br>"A scout from Crimson Tech is coming to your <b>Week 4</b> match," she says. "No pressure."<br><br>There is a lot of pressure. <b>Win that match to impress the scout.</b>`},
- {id:'hs4',when:c=>c.stage==='HS'&&c.year===4&&c.week===0,speaker:'Coach Hargrove',title:'Captain',
-  text:c=>`On the first day of senior year, Hargrove hands you the captain's armband.<br><br>"Four years ago you were a freshman nobody wanted to play. Now it's your team. How are you going to lead it?"`,
-  choices:[{label:'Lead by example',res:'First one in the gym, last one out. The team follows.',fx:c=>{c.sp+=2;return '+2 skill points';}},
-           {label:'Fire them up',res:'Your pregame huddle chant goes viral in the school group chat.',fx:c=>{c.team.rating+=3;return 'Team rating +3 this season';}}]},
- {id:'col1',when:c=>c.stage==='COL'&&c.year===1&&c.week===0,speaker:'Coach Ramirez',title:'Small Fish, Big Pond',
-  text:c=>`Everyone on ${c.team.name} was the best player in their town. You're 3rd string.<br><br>Position coach Ramirez doesn't learn your name for a week. "You're talented. So is everybody here. What are you going to do about it?"`,
-  choices:[{label:'Live in the weight room',res:'Box jumps, squats, more box jumps. Your vertical goes up four inches.',fx:c=>{bump(c,'jmp',2);bump(c,'spk',1);return '+2 Jumping, +1 Spiking';}},
-           {label:'Live in the film room',res:'Ramirez catches you watching tape at midnight. He finally learns your name.',fx:c=>{bump(c,'awr',3);return '+3 Volleyball IQ';}}]},
- {id:'col1rival',when:c=>c.stage==='COL'&&c.year===1&&c.week===2,speaker:'Group chat',title:'Old Rival, New Stage',
+ {id:'v_hs1',when:c=>c.stage==='HS'&&c.year===1&&c.week===0,speaker:'Jade, your big sister',title:'The New Kid',
+  text:c=>`New town, new school, sand in everything. Jade drags you to open gym on day two.<br><br>"Coach Okafor runs this place like a lighthouse keeper," she whispers. "Nothing gets past her."<br><br>Okafor watches you for ten minutes. "${escH(c.name)}. JV. Bring kneepads. You'll be on the floor a lot."<br><br><b>Make every rally count.</b>`,
+  choices:[{label:'Train on the sand with Jade',res:'Jumping in sand is brutal. Jumping on wood feels like flying now.',fx:c=>{bump(c,'jmp',2);bump(c,'agi',1);return '+2 Jumping, +1 Agility';}},
+           {label:'Join the 6am passing club',res:'Two hundred serves a morning, all at your face.',fx:c=>{bump(c,'pas',2);bump(c,'awr',1);return '+2 Passing, +1 Volleyball IQ';}}]},
+ {id:'v_hs1rival',when:c=>c.stage==='HS'&&c.year===1&&c.week===3,speaker:'Beach tournament',title:'Sand Season',
+  text:c=>{const t=setRival(c);return `Saturday beach doubles. You and Jade's friend Tavi make the final and get destroyed 21-9.<br><br>The kid across the net is <span class="rv">${RIVAL}</span>, a freshman from ${t}. He doesn't shake your hand. He just points at the scoreboard.<br><br>Jade hands you a water. "Remember that face." <b>${t} is on your indoor schedule.</b>`;}},
+ {id:'v_hs2',when:c=>c.stage==='HS'&&c.year===2&&c.week===0,speaker:'Coach Okafor',title:'The Rotation',
+  text:c=>c.role>=2?`Okafor draws the varsity rotation on the whiteboard. Your name is in it.<br><br>"Don't celebrate," she says. "Rotations change every week."<br><br>Jade texts you a single emoji: 🏐`:`Okafor draws the varsity rotation on the whiteboard. You're not in it.<br><br>"Not yet," she says, without looking at you. "Show me on JV."<br><br>Jade picks you up after practice and drives straight to the beach. Two more hours.`},
+ {id:'v_hs2club',when:c=>c.stage==='HS'&&c.year===2&&c.week===5,speaker:'Dad',title:'Club Fees',
+  text:c=>`The elite club team wants you for the spring. It's $3,000 and every weekend in a hotel gym.<br><br>Dad stares at the number. Jade says she can coach you herself, for free, on the sand.`,
+  choices:[{label:'Join the club team',res:'College coaches are at every tournament. They start writing your name down.',fx:c=>{c.scoutBonus=(c.scoutBonus||0)+1;c.sp+=1;return '+1 skill point, recruiters notice you';}},
+           {label:'Train with Jade',res:'Jade is harder on you than any club coach. Your fundamentals get scary good.',fx:c=>{bumpTop(c,3,1);return '+1 to your top three skills';}}]},
+ {id:'v_hs3',when:c=>c.stage==='HS'&&c.year===3&&c.week===0,speaker:'Jade',title:'The Highlight Tape',
+  text:c=>`Jade films every match on her phone and edits your highlights at the kitchen table at 1am.<br><br>Then her phone buzzes. "Sunset Coast just watched your tape," she says. "Their head coach is coming to your <b>Week 4</b> match."<br><br>She's smiling. You feel sick. <b>Win that match to impress the scout.</b>`},
+ {id:'v_hs4var',when:c=>c.stage==='HS'&&c.year===4&&c.week===0&&c.seniorBump,speaker:'Coach Okafor',title:'Senior Rule',
+  text:c=>`Okafor's one rule: every senior wears a varsity jersey.<br><br>"You're on the roster," she says. "Getting on the court is still up to you."`},
+ {id:'v_hs4',when:c=>c.stage==='HS'&&c.year===4&&c.week===0,speaker:'Jade',title:'Jade\'s Knee',
+  text:c=>`Late night on the pier. Jade finally tells you the whole story: one bad landing, two surgeries, and a pro career over at 24.<br><br>"I don't want you to be me," she says. "I want you to be better than me. So what kind of senior are you going to be?"`,
+  choices:[{label:'Protect your body',res:'You add stretching and landing drills to every practice.',fx:c=>{c.recovery=true;c.sp+=1;return 'You age slower later, +1 skill point';}},
+           {label:'Lead the team',res:'You run the huddles. The freshmen copy everything you do.',fx:c=>{c.team.rating+=3;return 'Team rating +3 this season';}}]},
+ {id:'v_col1',when:c=>c.stage==='COL'&&c.year===1&&c.week===0,speaker:'Coach Lindqvist',title:'Prove It Again',
+  text:c=>`Coach Lindqvist doesn't care about your highlight tape. "Everybody here has a highlight tape."<br><br>She hands you a list of every mistake you made in your first practice. It's two pages long.`,
+  choices:[{label:'Fix the list, one line at a time',res:'By week three the list is half a page.',fx:c=>{bump(c,'awr',2);bump(c,'pas',1);return '+2 Volleyball IQ, +1 Passing';}},
+           {label:'Out-work everybody',res:'Extra reps before and after every practice.',fx:c=>{bumpTop(c,2,1);return '+1 to your top two skills';}}]},
+ {id:'v_col1rival',when:c=>c.stage==='COL'&&c.year===1&&c.week===2,speaker:'Jade',title:'Same Sand, Bigger Gym',
   text:c=>{if(!c.rival)setRival(c);if(!c.rival.col){const t=pick(COLLEGES.filter(x=>x.tier===5&&x.name!==c.team.name));c.rival.col=t.name;}placeRival();
-   return `${RIVAL} committed to <b>${c.rival.col}</b>. He's already on the cover of a preseason magazine.<br><br>Somebody tags you under the post: "remember when people compared these two? lol"<br><br>You screenshot it. For motivation. <b>${c.rival.col} is on your schedule.</b>`;}},
- {id:'col2nil',when:c=>c.stage==='COL'&&c.year===2&&c.week===2,speaker:'Local car dealership',title:'The Offer',
-  text:c=>`A car dealership near campus wants you in their TV commercial. $15,000 and a truck to drive for a year.<br><br>Coach Ramirez says it's your call, but filming means skipping a week of extra practice.`,
-  choices:[{label:'Take the deal',res:'You spike a ball over a row of pickup trucks. Your mom watches it 30 times.',fx:c=>{c.money+=0.015;return '+$15,000';}},
-           {label:'Stay focused',res:'You spend the week in the gym instead.',fx:c=>{c.sp+=2;return '+2 skill points';}}]},
- {id:'col3',when:c=>c.stage==='COL'&&c.year===3&&c.week===0,speaker:'Mom',title:'Draft Talk',
-  text:c=>`Pro scouts call the house now. Mom writes every name on a notepad by the phone.<br><br>"Whatever happens," she says, "you're finishing that degree." Then she shows you a mock draft. ${RIVAL} is projected in the top 10. You're... not.<br><br>Yet.`},
- {id:'pro1',when:c=>c.stage==='PRO'&&c.year===1&&c.week===0,speaker:'Dante Reeves, 12-year veteran',title:'Rookie',
-  text:c=>`Your locker is next to Dante Reeves, a 12-year veteran with two Rush Cups. He watches you tape your fingers.<br><br>"Rookie. You want to last in this league, or you want to be famous for a year?"`,
-  choices:[{label:'"I want to last."',res:'Reeves nods and shows you his whole routine: sleep, film, recovery.',fx:c=>{bump(c,'awr',2);bump(c,'pas',1);return '+2 Volleyball IQ, +1 Passing';}},
-           {label:'"Why not both?"',res:'He laughs. "We\'ll see, rookie."',fx:c=>{c.sp+=2;return '+2 skill points';}}]},
- {id:'pro1rival',when:c=>c.stage==='PRO'&&c.year===1&&c.week===2,speaker:'Sports radio',title:'Same League',
+   return `Jade sends you a screenshot: ${RIVAL} just signed with <b>${c.rival.col}</b>. Freshman of the Year odds: 3 to 1.<br><br>Under it she wrote: "He still doesn't shake hands."<br><br><b>${c.rival.col} is on your schedule.</b>`;}},
+ {id:'v_col2',when:c=>c.stage==='COL'&&c.year===2&&c.week===0,speaker:'National beach team',title:'Sand or Wood?',
+  text:c=>`The national beach program invites you to a summer camp. Same weeks as your indoor team's summer training.<br><br>Lindqvist shrugs. "Your call. But I build my lineup in the summer."`,
+  choices:[{label:'Go to beach camp',res:'Wind, sun and only two players. You learn to cover the whole court.',fx:c=>{bump(c,'agi',2);bump(c,'jmp',1);adjTrust(c,-5);return '+2 Agility, +1 Jumping, Coach trust -5';}},
+           {label:'Stay with the team',res:'Lindqvist notices. You get more reps with the starters.',fx:c=>{adjTrust(c,8);c.sp+=1;return 'Coach trust +8, +1 skill point';}}]},
+ {id:'v_col3',when:c=>c.stage==='COL'&&c.year===3&&c.week===0,speaker:'Jade',title:'Overseas Calls',
+  text:c=>`Agents start calling. Some talk about the pro league here. Some talk about teams in Italy, Brazil and Japan.<br><br>Jade laughs. "I played in Poland for a year. The food was great. The bus rides were not."<br><br>The mock drafts have ${RIVAL} near the top. You're not on them. Yet.`},
+ {id:'v_pro1',when:c=>c.stage==='PRO'&&c.year===1&&c.week===0,speaker:'"Big Ana" Ferreira, 15-year pro',title:'Rookie Tax',
+  text:c=>`Big Ana has played in five countries and won three league titles. Rookies carry the ball cart. Rookies get the worst hotel bed.<br><br>"You can listen to me," she says, "or you can learn everything the hard way. Most rookies pick the hard way."`,
+  choices:[{label:'Listen to Ana',res:'She shows you how to read a setter\'s hips before the ball leaves her hands.',fx:c=>{bump(c,'awr',2);bump(c,'blk',1);return '+2 Volleyball IQ, +1 Blocking';}},
+           {label:'Learn the hard way',res:'You make every mistake in the book. You remember all of them.',fx:c=>{c.sp+=2;return '+2 skill points';}}]},
+ {id:'v_pro1rival',when:c=>c.stage==='PRO'&&c.year===1&&c.week===2,speaker:'League broadcast',title:'Center Court',
   text:c=>{if(!c.rival)setRival(c);if(!c.rival.pro){const t=pick(PROS.filter(x=>x.name!==c.team.name));c.rival.pro=t.name;}placeRival();
-   return `"...and ${RIVAL} has been everything the ${c.rival.pro} hoped for. But you know who's been quietly good? That rookie, ${escH(c.name)}."<br><br>Quietly good. You turn the radio off. <b>The ${c.rival.pro} are on your schedule.</b>`;}},
- {id:'pro30',when:c=>c.stage==='PRO'&&c.age>=30&&c.week===0,speaker:'Team trainer',title:'Thirty',
-  text:c=>`Your knees make a noise getting out of bed now. Thousands of jumps add up. The team trainer slides a recovery plan across the desk: ice baths, yoga, more sleep, less fun.`,
-  choices:[{label:'Commit to recovery',res:'You feel younger than you are.',fx:c=>{c.recovery=true;return 'You age slower from now on';}},
-           {label:'Grind like a rookie',res:'Pain is temporary. Film is forever.',fx:c=>{c.sp+=3;return '+3 skill points';}}]}
+   return `The broadcast shows two faces side by side: ${RIVAL} of the ${c.rival.pro}, and you.<br><br>"These two have been battling since beach tournaments as freshmen," the announcer says. Jade is in the stands that night with the old Coral Shores sign.<br><br><b>The ${c.rival.pro} are on your schedule.</b>`;}},
+ {id:'v_pro2',when:c=>c.stage==='PRO'&&c.year===2&&c.week===0,speaker:'Jade',title:'Coach Jade',
+  text:c=>`Jade got the head coach job at Coral Shores High. Her first practice, she makes the freshmen watch your rookie highlights.<br><br>"That's what happens when you show up every day," she tells them. One of them asks for your autograph on a kneepad.`},
+ {id:'v_pro30',when:c=>c.stage==='PRO'&&c.age>=30&&c.week===0,speaker:'Team physio',title:'Ten Thousand Jumps',
+  text:c=>`Your knees click on the stairs. You think about Jade's knee. The physio slides a plan across the table: less jumping in practice, more recovery.`,
+  choices:[{label:'Follow the plan',res:'Fewer jumps in practice. More in matches.',fx:c=>{c.recovery=true;return 'You age slower from now on';}},
+           {label:'Keep jumping',res:'You only get so many years. You want all of them at full speed.',fx:c=>{c.sp+=3;return '+3 skill points';}}]}
 ];
 /* ---- random decisions every 3-4 weeks ---- */
 function adjTrust(c,n){c.trust=clamp((c.trust||0)+n,0,100);}
@@ -712,8 +749,8 @@ function isFull(c){return roleName(c).includes('Starter');}
 function ensureRole(c){if(c&&c.role===undefined){c.role=ROLES[c.stage].length-1;c.trust=100;c.roleStage=c.stage;}}
 const PROMO={
  'JV Starter':'Coach: "You\'re starting on JV this week. Show me it wasn\'t luck."',
- 'Varsity Backup':'Hargrove: "Pack your stuff. You\'re moving up to varsity."',
- 'Varsity Starter':'Hargrove: "Varsity starting spot, it\'s yours now. Earned, not given."',
+ 'Varsity Backup':'Coach Okafor: "Pack your stuff. You\'re moving up to varsity."',
+ 'Varsity Starter':'Coach Okafor: "Varsity starting spot, it\'s yours now. Earned, not given."',
  'Backup':'Coach: "You\'re my first sub now. Be ready when I call your name."',
  'Starter':'Coach: "The spot is yours. Go keep it."'
 };
@@ -748,7 +785,7 @@ function finishGame(you,them,S,opp,simmed,note,trustGain){
  let sp=Math.max(1,Math.round(xp/90));
  let extra='';
  if(opp.rival&&win){sp+=2;extra+=`<div class="mt" style="margin-top:6px">🔥 Rivalry win bonus: +2</div>`;}
- if(career.stage==='HS'&&career.year===3&&!career.inPost&&career.week===3){career.scoutBonus=win?3:1;extra+=`<div class="mt" style="margin-top:6px">🔎 The Crimson Tech scout ${win?'left impressed. Your recruiting stock went up!':'took notes, but you needed the win.'}</div>`;}
+ if(career.stage==='HS'&&career.year===3&&!career.inPost&&career.week===3){career.scoutBonus=(career.scoutBonus||0)+(win?3:1);extra+=`<div class="mt" style="margin-top:6px">🔎 The Sunset Coast scout ${win?'left impressed. Your recruiting stock went up!':'took notes, but you needed the win.'}</div>`;}
  career.sp+=sp;
  ensureRole(career);
  let trustHtml='';
@@ -828,7 +865,7 @@ function recapHtml(c,s,fpg){
  const sh=roleShare(c),score=Math.min(1.6,fpg/(par*sh))*0.5+wp*0.7+(c.seasonChamp?0.3:0)+(c.role>(c.roleStart??c.role)?0.2:0)-(c.role<(c.roleStart??c.role)?0.2:0);
  const grade=score>=1.3?'A+':score>=1.15?'A':score>=1.0?'B+':score>=0.82?'B':score>=0.7?'C+':score>=0.58?'C':score>=0.46?'D':'F';
  const gc=grade[0]==='A'?'#5cf08a':grade[0]==='B'?'#a3e635':grade[0]==='C'?'#ffd166':'#ff6b6b';
- const coach=c.stage==='HS'?'Coach Hargrove':c.stage==='COL'?'Coach Ramirez':'Head coach';
+ const coach=c.stage==='HS'?'Coach Okafor':c.stage==='COL'?'Coach Lindqvist':'Big Ana';
  const words=grade[0]==='A'?pick(['"That was a special season. Don\'t get comfortable."','"You carried us this year."']):grade[0]==='B'?pick(['"Good year. I need great next year."','"You took real steps. Keep climbing."']):grade[0]==='C'?pick(['"Some flashes. Not enough of them."','"Average. You are better than average."']):pick(['"That was not good enough. This offseason matters."','"I need to see a different player next year."']);
  const rs=c.roleStart??c.role,moved=c.role>rs?`📈 ${ROLES[c.stage][rs]} → <b>${roleName()}</b>`:c.role<rs?`📉 ${ROLES[c.stage][rs]} → <b>${roleName()}</b>`:`${roleName()} all season`;
  const b=c.seasonBest;
@@ -844,7 +881,7 @@ function progress(){
   let d=st==='HS'?Math.round(rand(2,4)):st==='COL'?Math.round(rand(1,3)):age<27?Math.round(rand(0,2)):age<31?Math.round(rand(-1,1)):Math.round(rand(-3,-1));
   if(age>=31&&(k==='jmp'||k==='agi'))d-=1;
   if(c.recovery&&d<0)d=Math.ceil(d/2);
-  const lvl=st==='COL'?82:st==='PRO'&&age<31?85:0;if(lvl&&c.attrs[k]<lvl-10)d+=Math.round(st==='COL'?rand(6,8):rand(4,6));
+  const lvl=st==='COL'?82:st==='PRO'&&age<31?85:0;if(lvl&&c.attrs[k]<lvl-10)d+=Math.round(st==='COL'?rand(2,4):rand(1,3));
   const nv=clamp(c.attrs[k]+d,5,99);ch[k]=nv-c.attrs[k];c.attrs[k]=nv;
  }
  return ch;
@@ -862,17 +899,17 @@ function afterSeason(){
 function recruitScore(){const hs=career.careerStats.HS,fpg=hs.gp?fantasy(hs)/hs.gp:10;return ovr()+clamp((fpg-PAR[career.pos])*0.6,-4,6)+career.awards.filter(a=>a.includes('HS ')).length*1.5+(career.scoutBonus||0);}
 function showRecruiting(){
  const sc=recruitScore(),th={5:72,4:64,3:56,2:0};
- const tiers=[5,4,3,2].filter(t=>sc>=th[t]).slice(0,2);
- let offers=[];tiers.forEach(t=>offers.push(...shuffle(COLLEGES.filter(c=>c.tier===t)).slice(0,2)));
- offers=offers.slice(0,4);career._offers=offers.map(o=>o.name);save();
+ const tiers=[5,4,3,2].filter(t=>sc>=th[t]).slice(0,3);
+ let offers=[];tiers.forEach((t,i)=>offers.push(...shuffle(COLLEGES.filter(c=>c.tier===t)).slice(0,i<2?2:1)));
+ offers=offers.slice(0,5);career._offers=offers.map(o=>o.name);save();
  showInfo(`<h2>📬 RECRUITING DAY</h2><div class="card" style="text-align:center"><div class="mt">You're a ${sc>=72?'⭐⭐⭐⭐⭐':sc>=64?'⭐⭐⭐⭐':sc>=56?'⭐⭐⭐':'⭐⭐'} recruit. Pick your college!</div></div>
- ${offers.map(o=>`<div class="card"><div class="pl"><div class="jn" style="background:${o.color};color:${o.alt};font-size:15px">${o.abbr}</div><div><div class="nm" style="font-size:18px">${o.name}</div><div class="stars">${stars(o.tier)}</div><div class="mt">Team rating ${TIER_R[o.tier]} · ${o.tier>=5?'Title contender, big draft exposure':o.tier===4?'Strong program':o.tier===3?'Solid program':'Small school, chance to shine'}</div></div></div><button class="btn green small" style="width:100%;margin:10px 0 0" onclick="commitCollege('${o.name.replace(/'/g,"\\'")}')">Commit</button></div>`).join('')}`);
+ ${offers.map(o=>`<div class="card"><div class="pl"><div class="jn" style="background:${o.color};color:${o.alt};font-size:15px">${o.abbr}</div><div><div class="nm" style="font-size:18px">${o.name}</div><div class="stars">${stars(o.tier)}</div>${o.vibe?`<div class="mt" style="font-style:italic;opacity:.9">${o.vibe}</div>`:''}<div class="mt">Team rating ${TIER_R[o.tier]} · ${o.tier>=5?'Title contender, big draft exposure':o.tier===4?'Strong program':o.tier===3?'Solid program':'Small school, chance to shine'}</div></div></div><button class="btn green small" style="width:100%;margin:10px 0 0" onclick="commitCollege('${o.name.replace(/'/g,"\\'")}')">Commit</button></div>`).join('')}`);
 }
 function commitCollege(name){
  const o=COLLEGES.find(c=>c.name===name),c=career;
- const hsOvr=ovr(c);c.stage='COL';c.year=1;c.team=Object.assign({},o,{rating:TIER_R[o.tier]+3});delete c._offers;setOvrTo(c,15);newSeason();save();
+ const hsOvr=ovr(c),newOvr=Math.max(10,hsOvr-15);c.stage='COL';c.year=1;c.team=Object.assign({},o,{rating:TIER_R[o.tier]+3});delete c._offers;setOvrTo(c,newOvr);newSeason();save();
  setCourtColors(o.color,o.short.toUpperCase());
- showInfo(`<h2>COMMITTED!</h2><div class="card" style="text-align:center"><div class="big" style="font-size:30px;color:${o.alt}">${o.name}</div><div class="stars" style="margin-top:6px">${stars(o.tier)}</div><div class="mt" style="margin-top:8px">You're headed to college. Play well enough and you could declare for the draft after your junior year.</div></div><div class="card" style="text-align:center"><div class="mt">New level, new reality. Everyone here was a star.</div><div class="big" style="font-size:30px;margin:6px 0"><span style="opacity:.5">${hsOvr}</span> → <span class="loss">15 OVR</span></div><div class="mt">You'll grow fast in the offseasons. Train hard and earn the coach's trust.</div></div><button class="btn green" onclick="showHub()">Continue</button>`);
+ showInfo(`<h2>COMMITTED!</h2><div class="card" style="text-align:center"><div class="big" style="font-size:30px;color:${o.alt}">${o.name}</div><div class="stars" style="margin-top:6px">${stars(o.tier)}</div><div class="mt" style="margin-top:8px">You're headed to college. Play well enough and you could declare for the draft after your junior year.</div></div><div class="card" style="text-align:center"><div class="mt">New level, new reality. Everyone here was a star.</div><div class="big" style="font-size:30px;margin:6px 0"><span style="opacity:.5">${hsOvr}</span> → <span class="loss">${newOvr} OVR</span> <span class="mt">(−15)</span></div><div class="mt">You'll grow fast in the offseasons. Train hard and earn the coach's trust.</div></div><button class="btn green" onclick="showHub()">Continue</button>`);
 }
 function draftScore(){const col=career.careerStats.COL,fpg=col.gp?fantasy(col)/col.gp:10;const tb={5:4,4:2,3:0,2:-2}[career.team.tier]||0;return ovr()+tb+clamp((fpg-PAR[career.pos])*0.5,-3,5)+career.awards.filter(a=>a.includes('College')).length*1.5;}
 function draftRound(ds){return ds>=66?1:ds>=61?2:ds>=57?3:ds>=53?4:ds>=49?5:ds>=45?6:ds>=41?7:0;}
@@ -888,10 +925,10 @@ function showDraft(){
  showInfo(`<h2>🎙️ DRAFT NIGHT</h2><div class="card" style="text-align:center" id="draftBox"><div class="mt">The commissioner steps to the podium...</div></div><div id="draftBtn"></div>`);
  const colOvr=ovr(c);
  const lines=r?[`With pick #${pickNo} in the ${ord(r)} round...`,`the ${team.name} select...`,`${c.name}, ${POS_INFO[c.pos][0]}, ${c.team.name}!`]:['Seven rounds go by...','Your name isn\'t called.',`But the ${team.name} sign you as an undrafted free agent!`];
- let i=0;const step=()=>{const b=$('draftBox');if(!b)return;b.innerHTML+=`<div style="font-size:${i===2?24:17}px;font-weight:900;margin-top:10px;${i===2?'color:#ffd166':''}">${escH(lines[i])}</div>`;i++;if(i<lines.length)setTimeout(step,1300);else{sfx.cheer();$('draftBtn').innerHTML=`<div class="card" style="text-align:center"><div class="mt">Rookie contract</div><div class="big gold" style="font-size:30px">$${sal.toFixed(1)}M / yr</div></div><div class="card" style="text-align:center"><div class="mt">Welcome to the pros. Every hitter here can touch 11 feet.</div><div class="big" style="font-size:30px;margin:6px 0"><span style="opacity:.5">${colOvr}</span> → <span class="loss">30 OVR</span></div><div class="mt">Climb back up, one rally at a time.</div></div><button class="btn green" onclick="showHub()">Start Pro Career</button>`;}};
+ let i=0;const step=()=>{const b=$('draftBox');if(!b)return;b.innerHTML+=`<div style="font-size:${i===2?24:17}px;font-weight:900;margin-top:10px;${i===2?'color:#ffd166':''}">${escH(lines[i])}</div>`;i++;if(i<lines.length)setTimeout(step,1300);else{sfx.cheer();$('draftBtn').innerHTML=`<div class="card" style="text-align:center"><div class="mt">Rookie contract</div><div class="big gold" style="font-size:30px">$${sal.toFixed(1)}M / yr</div></div><div class="card" style="text-align:center"><div class="mt">Welcome to the pros. Every hitter here can touch 11 feet.</div><div class="big" style="font-size:30px;margin:6px 0"><span style="opacity:.5">${colOvr}</span> → <span class="loss">${Math.max(10,colOvr-15)} OVR</span> <span class="mt">(−15)</span></div><div class="mt">Climb back up, one rally at a time.</div></div><button class="btn green" onclick="showHub()">Start Pro Career</button>`;}};
  setTimeout(step,900);
  c.draft=r?`${ord(r)} round, pick #${pickNo} by the ${team.name}`:`Undrafted, signed by the ${team.name}`;
- c.stage='PRO';c.year=1;c.team=Object.assign({},team,{rating:team.rating+4});c.salary=sal;c.contractYears=4;setOvrTo(c,30);newSeason();save();
+ c.stage='PRO';c.year=1;c.team=Object.assign({},team,{rating:team.rating+4});c.salary=sal;c.contractYears=4;setOvrTo(c,Math.max(10,colOvr-15));newSeason();save();
  setCourtColors(team.color,team.short.toUpperCase());
 }
 function confirmRetire(){askConfirm('Retire from volleyball? This ends your career.','Retire',retire);}
