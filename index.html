@@ -382,7 +382,7 @@ function newCareer(name,pos,num,hsIdx){
  const b=(k,n)=>attrs[k]=clamp(attrs[k]+n,30,70);
  if(lk.build==='lean'){b('agi',3);b('jmp',2);b('spk',-3);}else if(lk.build==='power'){b('spk',3);b('srv',2);b('agi',-3);}
  if(lk.height==='short'){b('pas',2);b('agi',1);}else if(lk.height==='tall'){b('blk',2);b('jmp',2);}
- career={v:1,look:lk,name,pos,num,age:14,stage:'HS',year:1,team:Object.assign({},hs,{rating:50}),attrs,sp:3,
+ career={v:1,_ovrFix1:1,look:lk,name,pos,num,age:14,stage:'HS',year:1,team:Object.assign({},hs,{rating:50}),attrs,sp:3,
   season:blankStats(),careerStats:{HS:blankStats(),COL:blankStats(),PRO:blankStats()},
   history:[],awards:[],titles:[],schedule:[],week:0,inPost:false,postRound:0,postList:[],postOpps:[],record:{w:0,l:0},
   money:0,salary:0,contractYears:0,draft:null,lastGame:null,seasonChamp:null,attrStart:null};
@@ -426,6 +426,15 @@ function nextLabel(){return career.inPost?career.postList[career.postRound]:`Wee
 const SCREENS=['login','title','create','hub','train','statsS','settingsS','info'];
 function showScreen(id){SCREENS.forEach(s=>$(s).classList.toggle('show',s===id));if(id)$(id).scrollTop=0;}
 function goHub(){try{window.top.location.href=HUB_URL;}catch(e){location.href=HUB_URL;}}
+function fixOvr(c){
+ // college/elite and pro players never sit below 60 OVR; anyone who had been dropped lower gets a one-time 25 skill points
+ if(!c||c.retired||!c.attrs||!(c.stage==='COL'||c.stage==='EL'||c.stage==='PRO'))return false;
+ let ch=false;
+ if(ovr(c)<60){setOvrTo(c,60);ch=true;}
+ if(!c._ovrFix1){c._ovrFix1=1;c.sp=(c.sp||0)+25;ch=true;}
+ return ch;
+}
+function fixAllSlots(){let any=false;const keepC=career,keepA=activePos;for(const k in slots){if(slots[k]&&fixOvr(slots[k])){any=true;career=slots[k];save();}}if(any){career=keepC;activePos=keepA;}}
 function toSlots(c){const o={OH:null,S:null,MB:null};if(!c)return o;if(c.v===2&&c.slots){for(const k in o)o[k]=c.slots[k]||null;}else if(c.pos&&c.pos in o)o[c.pos]=c;return o;}
 function showTitle(){if(!user)return showLogin();inGame=false;$('hud').classList.remove('show');career=null;activePos=null;
  $('slots').innerHTML=POSITIONS.map(k=>{const c=slots[k];
@@ -464,7 +473,7 @@ $('lform').addEventListener('submit',async e=>{
  lmsg("Can't connect right now. Check your internet and try again.");
 });
 function signedIn(c,msg,pushIt){
- lsSet('sr_last',user);slots=toSlots(c);career=null;activePos=null;$('lp').value='';lmsg('');
+ lsSet('sr_last',user);slots=toSlots(c);fixAllSlots();career=null;activePos=null;$('lp').value='';lmsg('');
  lsSet(userKey(),{career:{v:2,slots},settings});if(pushIt)pushNow();
  toast(msg);showTitle();
 }
@@ -480,7 +489,7 @@ function repairCareer(c){
  }
  return null;
 }
-function continueCareer(k){if(slots[k]&&slots[k].retired)return showLegacy(k);career=slots[k];ensureRole(career);
+function continueCareer(k){if(slots[k]&&slots[k].retired)return showLegacy(k);career=slots[k];if(fixOvr(career))save();ensureRole(career);
  try{if(repairCareer(career)==='seasonEnd'){save();return seasonEnd();}}catch(e){console.error(e);}activePos=k;if(!career)return;setCourtColors(career.team.color,career.team.short.toUpperCase());showHub();}
 let cr={pos:'OH',hs:0};
 let pvCanvas=null,pv=null;
@@ -907,7 +916,7 @@ function showRecruiting(){
 }
 function commitCollege(name){
  const o=COLLEGES.find(c=>c.name===name),c=career;
- const hsOvr=ovr(c),newOvr=Math.max(10,hsOvr-15);c.stage='COL';c.year=1;c.team=Object.assign({},o,{rating:TIER_R[o.tier]+3});delete c._offers;setOvrTo(c,newOvr);newSeason();save();
+ const hsOvr=ovr(c),newOvr=Math.max(60,hsOvr-15);c.stage='COL';c.year=1;c.team=Object.assign({},o,{rating:TIER_R[o.tier]+3});delete c._offers;setOvrTo(c,newOvr);newSeason();save();
  setCourtColors(o.color,o.short.toUpperCase());
  showInfo(`<h2>COMMITTED!</h2><div class="card" style="text-align:center"><div class="big" style="font-size:30px;color:${o.alt}">${o.name}</div><div class="stars" style="margin-top:6px">${stars(o.tier)}</div><div class="mt" style="margin-top:8px">You're headed to college. Play well enough and you could declare for the draft after your junior year.</div></div><div class="card" style="text-align:center"><div class="mt">New level, new reality. Everyone here was a star.</div><div class="big" style="font-size:30px;margin:6px 0"><span style="opacity:.5">${hsOvr}</span> → <span class="loss">${newOvr} OVR</span> <span class="mt">(−15)</span></div><div class="mt">You'll grow fast in the offseasons. Train hard and earn the coach's trust.</div></div><button class="btn green" onclick="showHub()">Continue</button>`);
 }
@@ -928,7 +937,7 @@ function showDraft(){
  let i=0;const step=()=>{const b=$('draftBox');if(!b)return;b.innerHTML+=`<div style="font-size:${i===2?24:17}px;font-weight:900;margin-top:10px;${i===2?'color:#ffd166':''}">${escH(lines[i])}</div>`;i++;if(i<lines.length)setTimeout(step,1300);else{sfx.cheer();$('draftBtn').innerHTML=`<div class="card" style="text-align:center"><div class="mt">Rookie contract</div><div class="big gold" style="font-size:30px">$${sal.toFixed(1)}M / yr</div></div><div class="card" style="text-align:center"><div class="mt">Welcome to the pros. Every hitter here can touch 11 feet.</div><div class="big" style="font-size:30px;margin:6px 0"><span style="opacity:.5">${colOvr}</span> → <span class="loss">${Math.max(10,colOvr-15)} OVR</span> <span class="mt">(−15)</span></div><div class="mt">Climb back up, one rally at a time.</div></div><button class="btn green" onclick="showHub()">Start Pro Career</button>`;}};
  setTimeout(step,900);
  c.draft=r?`${ord(r)} round, pick #${pickNo} by the ${team.name}`:`Undrafted, signed by the ${team.name}`;
- c.stage='PRO';c.year=1;c.team=Object.assign({},team,{rating:team.rating+4});c.salary=sal;c.contractYears=4;setOvrTo(c,Math.max(10,colOvr-15));newSeason();save();
+ c.stage='PRO';c.year=1;c.team=Object.assign({},team,{rating:team.rating+4});c.salary=sal;c.contractYears=4;setOvrTo(c,Math.max(60,colOvr-30));newSeason();save();
  setCourtColors(team.color,team.short.toUpperCase());
 }
 function confirmRetire(){askConfirm('Retire from volleyball? This ends your career.','Retire',retire);}
